@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { formatMoney } from '../utils/formatters';
 import { useI18n } from '../i18n/I18nContext.jsx';
 
@@ -49,14 +49,9 @@ export default function MortgageCard({ housing }) {
 
   return (
     <div className="h-full min-h-0 flex flex-col bg-surface-alt/80 rounded-2xl px-5 pt-5 pb-3 border border-white/[0.06] shadow-lg shadow-black/10 space-y-5">
-      <div>
+      <div className="flex items-baseline justify-between">
         <h3 className="text-lg font-semibold">{t.housingTitle}</h3>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <MiniStat label={t.housingValue} value={formatMoney(housing.fullValue)} hint={formatMoney(housing.value)} />
-        <MiniStat label={t.housingDebt} value={formatMoney(housing.fullDebt)} hint={formatMoney(housing.debt)} negative />
-        <MiniStat label={t.housingEquity} value={formatMoney(housing.totalEquity ?? housing.equity)} highlight hint={formatMoney(housing.equity)} />
+        <span className="text-lg font-bold text-negative">{formatMoney(housing.fullDebt)}</span>
       </div>
 
       <div>
@@ -91,10 +86,6 @@ export default function MortgageCard({ housing }) {
               }}
             >
               <defs>
-                <linearGradient id="equityGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#22c55e" stopOpacity={0.2} />
-                  <stop offset="100%" stopColor="#22c55e" stopOpacity={0} />
-                </linearGradient>
                 <linearGradient id="debtGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#ef4444" stopOpacity={0.2} />
                   <stop offset="100%" stopColor="#ef4444" stopOpacity={0} />
@@ -145,9 +136,7 @@ export default function MortgageCard({ housing }) {
                   );
                 }}
               />
-              <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" iconSize={8} />
-              <Area type="monotone" dataKey="debt" name={t.mortgageDebtLabel} stroke="#ef4444" fill="url(#debtGrad)" strokeWidth={2} dot={false} />
-              <Area type="monotone" dataKey="equity" name={t.mortgageEquityLabel} stroke="#22c55e" fill="url(#equityGrad)" strokeWidth={2} dot={false} />
+              <Area type="monotone" dataKey="debt" stroke="#ef4444" fill="url(#debtGrad)" strokeWidth={2} dot={false} activeDot={{ r: 4, fill: '#ef4444' }} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -156,36 +145,3 @@ export default function MortgageCard({ housing }) {
   );
 }
 
-function MiniStat({ label, value, negative, highlight, hint, tooltip }) {
-  const [showTip, setShowTip] = useState(false);
-  return (
-    <div className="bg-surface rounded-xl p-3 relative">
-      <div className="flex items-center gap-1.5 mb-1">
-        <p className="text-xs text-text-secondary">{label}</p>
-        {tooltip && (
-          <button
-            type="button"
-            className="text-text-secondary/50 hover:text-brand transition-all duration-200 active:scale-95"
-            onMouseEnter={() => setShowTip(true)}
-            onMouseLeave={() => setShowTip(false)}
-            onClick={() => setShowTip(p => !p)}
-            aria-label="Info"
-          >
-            <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clipRule="evenodd" />
-            </svg>
-          </button>
-        )}
-      </div>
-      {showTip && tooltip && (
-        <div className="absolute z-20 left-0 right-0 top-full mt-1 bg-surface-alt border border-border rounded-xl p-2.5 text-[11px] text-text-secondary leading-relaxed shadow-xl">
-          {tooltip}
-        </div>
-      )}
-      <p className={`text-sm font-bold ${highlight ? 'text-positive' : negative ? 'text-negative' : 'text-text-primary'}`}>
-        {value}
-      </p>
-      {hint && <p className="text-[10px] text-text-secondary/50 mt-0.5">{hint}</p>}
-    </div>
-  );
-}
