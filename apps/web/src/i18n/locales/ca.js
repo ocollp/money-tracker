@@ -59,8 +59,6 @@ export const ca = {
   cashLabel: 'Cash',
   heatmapTitle: 'Rendiment mensual',
   patternsTitle: 'Evolució per anys',
-
-  patternsYearNote2025: '',
   patternsCurrentYear: 'en curs',
   patternsMonths: 'mesos',
   patternsPerMonth: 'mes',
