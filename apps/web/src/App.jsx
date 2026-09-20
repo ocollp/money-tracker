@@ -33,6 +33,7 @@ import MonthViewBanner from './components/MonthViewBanner';
 import Patterns from './components/Patterns';
 import MilestonesCard from './components/MilestonesCard';
 import CarGoal from './components/CarGoal';
+import YearAgoCard from './components/YearAgoCard';
 import MortgageCard from './components/MortgageCard';
 import DashboardLoadingShell from './components/DashboardLoadingShell';
 import DashboardHeader from './components/DashboardHeader';
@@ -86,7 +87,6 @@ export default function App() {
   const [carPrice, setCarPrice] = useState(() => {
     try {
       const saved = Number(localStorage.getItem('mt_goal'));
-      
       return saved || 0;
     } catch { return 0; }
   });
@@ -650,6 +650,10 @@ export default function App() {
             </>
           )}
         </section>
+
+        {(effectiveProfile === PROFILE_PRIMARY_ID || effectiveProfile === PROFILE_SECONDARY_ID) && (
+          <YearAgoCard stats={displayStats} />
+        )}
 
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-stretch">
           {viewStats.assetClassDistribution?.length > 0 ? (
