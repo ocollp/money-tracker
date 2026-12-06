@@ -75,9 +75,7 @@ function YearlyPerformance({ yearComparison, heatmap, selectedMonthKey, onSelect
                     <span className="flex items-center gap-1.5 text-lg font-bold tabular-nums leading-tight">{y.year}</span>
                     <span className="text-xs font-medium tabular-nums">
                       {!hideMoney && <span className={`mr-2 ${positive ? 'text-positive' : 'text-negative'}`}>{formatChange(y.total)}</span>}
-                      {yoy != null && <span className={`mr-2 ${yoy >= 0 ? 'text-positive' : 'text-negative'}`} title="Respecte a l'any passat">{yoy >= 0 ? '+' : '−'}{formatPercent(Math.abs(yoy))} vs {years[index + 1].year}</span>}
-                      <span className="text-positive">↑ {y.up}</span>
-                      {y.down > 0 && <span className="ml-1.5 text-negative">↓ {y.down}</span>}
+                      {yoy != null && <span className={`mr-2 ${yoy >= 0 ? 'text-positive' : 'text-negative'}`} title="Respecte a l'any passat">{yoy >= 0 ? '+' : '−'}{formatPercent(Math.abs(yoy))}</span>}
                     </span>
                   </div>
                   {y.patrimony != null && (

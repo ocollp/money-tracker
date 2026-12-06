@@ -36,7 +36,7 @@ function MortgageCard({ housing }) {
 
       <div className="space-y-1.5">
         <div className="flex justify-between items-baseline gap-2 text-sm">
-          <span className="font-semibold text-text-primary tabular-nums">{formatPercent(Number(debtPaidPct))} pagada</span>
+          <span className="font-semibold text-text-primary tabular-nums">{formatPercent(Number(debtPaidPct))}</span>
           {remainingLabel && <span className="text-text-secondary text-right leading-snug">{remainingLabel}</span>}
         </div>
         <div className="w-full bg-white/[0.06] rounded-full h-2 overflow-hidden">

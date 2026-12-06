@@ -53,7 +53,7 @@ export function mergeFixedHousingSheetRows(rows, opts) {
 export function parseSheetDate(raw) {
   const s = String(raw || '').trim();
   if (!s) return null;
-  const m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  const m = s.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})$/);
   if (!m) return null;
   const day = Number(m[1]);
   const month = Number(m[2]);

@@ -40,7 +40,6 @@ export default function SideDrawer({
   onSwitchProfile,
   onLogout,
   t,
-  stats,
   passkey,
 }) {
   const touchStart = useRef({ x: 0, y: 0 });
@@ -99,7 +98,7 @@ export default function SideDrawer({
     );
   };
 
-  const profileSection = (isCollapsed, useFn) => {
+  const profileSection = (isCollapsed, selectProfile) => {
     if (effectiveProfiles.length <= 1) return null;
     return (
       <div className={`border-b border-white/[0.06] ${isCollapsed ? 'px-2 py-3' : 'px-3 py-3'}`}>
@@ -113,7 +112,7 @@ export default function SideDrawer({
             <button
               key={p.id}
               type="button"
-              onClick={() => useFn(p.id)}
+              onClick={() => selectProfile(p.id)}
               title={isCollapsed ? p.name : undefined}
               className={`w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200 ${isCollapsed ? 'justify-center px-1 py-2' : 'gap-3 px-3 py-2.5'} ${
                 effectiveProfile === p.id

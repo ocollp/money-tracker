@@ -42,7 +42,7 @@ const ENTITY_COLORS = {
   Habitatge: '#7c3aed',
   Crowdfunding: '#d946ef',
   ETFs: '#a855f7',
-  'Fons indexat': '#38bdf8',
+  'Fons indexat': '#0ea5e9',
   'Pla de pensions': COLOR_PENSION,
   Accions: COLOR_ACCIONS,
   Cripto: '#ec4899',
@@ -221,8 +221,10 @@ function DistributionChart({
   onShowHousingChange,
   pieVariant = 'donut',
   privacyToggle = false,
+  colorOverrides,
 }) {
   const { t } = useI18n();
+  const colorFor = (name, index) => colorOverrides?.[name] ?? getColor(name, index);
   const { hideMoney: hideMoneyGlobal } = usePrivacy();
   // The housing card already explains this part of the patrimony. Keep the
   // distribution focused on liquid assets until the user explicitly adds it.
@@ -277,14 +279,11 @@ function DistributionChart({
 
   const clearFilter = useCallback(() => onSelectEntity?.(null), [onSelectEntity]);
 
-  const handlePieClick = useCallback(
-    (_, i) => {
-      if (shouldSuppressPointerClick()) return;
-      const name = pieData[i]?.name;
-      if (name && onSelectEntity) onSelectEntity(name);
-    },
-    [pieData, onSelectEntity],
-  );
+  const handlePieClick = (_, i) => {
+    if (shouldSuppressPointerClick()) return;
+    const name = pieData[i]?.name;
+    if (name && onSelectEntity) onSelectEntity(name);
+  };
 
   const handleLegendClick = useCallback(
     (name) => {
@@ -342,7 +341,7 @@ function DistributionChart({
             <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
               <defs>
                 {pieData.map((d, i) => {
-                  const color = getColor(d.name, i);
+                  const color = colorFor(d.name, i);
                   return (
                     <linearGradient key={d.name} id={`distribution-gradient-${i}`} x1="0" y1="0" x2="1" y2="1">
                       <stop offset="0%" stopColor={mixColor(color, '#ffffff', 0.14)} />
@@ -461,7 +460,7 @@ function DistributionChart({
           {recalculated.map((d, index) => {
             if (d.hidden) return null;
 
-            const c = getColor(d.name, index);
+            const c = colorFor(d.name, index);
             const isHousingRow = d.isHousing && hasHousing;
             return (
               <div
@@ -510,7 +509,7 @@ function DistributionChart({
         <div className="mt-2 pt-2 border-t border-white/[0.06]">
           <HousingHiddenRow
             name={housingEntry.name}
-            color={getColor(housingEntry.name, recalculated.indexOf(housingEntry))}
+            color={colorFor(housingEntry.name, recalculated.indexOf(housingEntry))}
             formatName={displayName}
             onShow={() => setHousingVisible(true)}
             t={t}

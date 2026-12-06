@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
 import { formatMoney, formatChange, formatChangeAbs, formatUpdatedClock } from './utils/formatters';
 import useGoogleAuth from './hooks/useGoogleAuth';
 import { useBackendProfile, clearAppJwt } from './hooks/useBackendProfile';
@@ -9,7 +9,7 @@ import {
   financeConfigSheetIdForProfile,
   applyLocalProfileDisplay,
 } from './lib/mergeFinanceConfig.js';
-import { getProfileFeatures } from './lib/profileConfig.js';
+import { getProfileFeatures, SECONDARY_DISTRIBUTION_COLORS } from './lib/profileConfig.js';
 import { computeStatisticsAsOf } from './lib/statsForMonth.js';
 import { loadLocalProfileDisplay } from './lib/localProfileDisplay.js';
 import {
@@ -97,7 +97,7 @@ export default function App() {
   }, []);
   const { collapsed: sidebarCollapsed, toggle: toggleSidebar, width: sidebarWidth } = useSidebarLayout();
   const onAuthExpiredRef = useRef(clearAuth);
-  onAuthExpiredRef.current = clearAuth;
+  useLayoutEffect(() => { onAuthExpiredRef.current = clearAuth; });
   const handleAuthExpired = useCallback(() => {
     onAuthExpiredRef.current?.();
   }, []);
@@ -125,6 +125,7 @@ export default function App() {
 
   useEffect(() => {
     if (profile === PROFILE_SECONDARY_ID && !financeConfig.spreadsheetId2) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional sync/reset when inputs change
       setProfile(PROFILE_PRIMARY_ID);
       try {
         localStorage.setItem(PROFILE_KEY, PROFILE_PRIMARY_ID);
@@ -176,6 +177,7 @@ export default function App() {
   }, [selectedMonthKey, stats]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional sync/reset when inputs change
     setSelectedMonthKey(null);
     setSelectedAssetClasses([]);
   }, [effectiveProfile, currentSheetId]);
@@ -183,6 +185,7 @@ export default function App() {
   useEffect(() => {
     if (!selectedMonthKey || !stats?.months) return;
     if (!stats.months.some((m) => m.key === selectedMonthKey)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional sync/reset when inputs change
       setSelectedMonthKey(null);
     }
   }, [stats, selectedMonthKey]);
@@ -241,6 +244,7 @@ export default function App() {
       valid.reduce((sum, n) => sum + (e[n] ?? 0), 0),
     );
     if (!valid.length || !totals.some((v) => v !== 0)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional sync/reset when inputs change
       setSelectedAssetClasses([]);
       return;
     }
@@ -373,7 +377,6 @@ export default function App() {
           onSwitchProfile={switchProfile}
           onLogout={handleLogout}
           t={t}
-          stats={null}
           onAddMonth={openAddMonth}
           passkey={passkey}
         />
@@ -632,6 +635,7 @@ export default function App() {
                 distributionSparklineExtras={{}}
                 hasHousing={viewStats.hasHousing && profileFeatures.showHousingSection}
                 onShowHousingChange={handleShowHousingChange}
+                colorOverrides={effectiveProfile === PROFILE_SECONDARY_ID ? SECONDARY_DISTRIBUTION_COLORS : undefined}
               />
             </div>
           ) : null}
@@ -659,11 +663,6 @@ export default function App() {
               }
               title={netWorthChartTitle}
               subtitle={null}
-              tooltipLabel={
-                assetClassNetWorth?.labels?.length
-                  ? assetClassNetWorth.labels.join(' · ')
-                  : t.netWorthTooltip
-              }
               selectedEntity={
                 assetClassNetWorth?.labels?.length
                   ? assetClassNetWorth.labels.join(' · ')
@@ -744,7 +743,6 @@ export default function App() {
         onSwitchProfile={switchProfile}
         onLogout={handleLogout}
         t={t}
-        stats={stats}
         onAddMonth={openAddMonth}
         passkey={passkey}
       />

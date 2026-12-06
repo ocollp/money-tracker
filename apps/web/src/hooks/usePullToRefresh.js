@@ -1,4 +1,4 @@
-import { useRef, useCallback, useEffect, useState } from 'react';
+import { useRef, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { suppressPointerClicksFor } from '../lib/touchGestureGuard.js';
 
 const RELEASE_PULL_PX = 38;
@@ -17,7 +17,7 @@ export function usePullToRefresh({ onRefresh, disabled, loading }) {
   const pendingPullRef = useRef(0);
   const rafRef = useRef(null);
   const onRefreshRef = useRef(onRefresh);
-  onRefreshRef.current = onRefresh;
+  useLayoutEffect(() => { onRefreshRef.current = onRefresh; });
 
   const schedulePullUpdate = useCallback((next) => {
     pendingPullRef.current = next;
@@ -114,6 +114,7 @@ export function usePullToRefresh({ onRefresh, disabled, loading }) {
   }, [disabled, onTouchStart, onTouchMove, onTouchEnd]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional sync/reset when inputs change
     if (loading) endPull();
   }, [loading, endPull]);
 

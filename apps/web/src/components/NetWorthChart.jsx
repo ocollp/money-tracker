@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
+import { useState, useEffect, useCallback, useMemo, memo } from 'react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceDot } from 'recharts';
 import { formatMoney, formatChange, formatPct } from '../utils/formatters';
 import { useI18n } from '../i18n/I18nContext.jsx';
@@ -63,7 +63,6 @@ function NetWorthChart({
   totals,
   title = 'Evolució del patrimoni total',
   subtitle = null,
-  tooltipLabel = 'Patrimoni',
   selectedEntity,
   onClearEntity,
   children,
@@ -76,7 +75,11 @@ function NetWorthChart({
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const [animKey, setAnimKey] = useState(0);
-  const prevTitleRef = useRef(title);
+  const [prevTitle, setPrevTitle] = useState(title);
+  if (prevTitle !== title) {
+    setPrevTitle(title);
+    setAnimKey(k => k + 1);
+  }
 
   useEffect(() => {
     const mql = window.matchMedia('(max-width: 640px)');
@@ -91,13 +94,6 @@ function NetWorthChart({
     mql.addEventListener('change', onChange);
     return () => mql.removeEventListener('change', onChange);
   }, []);
-
-  useEffect(() => {
-    if (prevTitleRef.current !== title) {
-      setAnimKey(k => k + 1);
-      prevTitleRef.current = title;
-    }
-  }, [title]);
 
   const { sliceMonths, sliceTotals } = useMemo(() => {
     const m = months ?? [];
