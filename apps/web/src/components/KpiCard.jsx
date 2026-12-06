@@ -51,7 +51,7 @@ function KpiCard({
     >
       <div className="flex items-center justify-between mb-1.5 sm:mb-3 gap-2 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
-          <span className="text-text-secondary text-xs sm:text-sm font-medium break-words leading-snug">
+          <span className="text-text-secondary text-sm font-medium break-words leading-snug">
             {title}
           </span>
           {tooltip && (
@@ -69,7 +69,7 @@ function KpiCard({
             </button>
           )}
         </div>
-        {icon ? <span className="text-lg sm:text-2xl shrink-0">{icon}</span> : null}
+        {icon ? <span className={typeof icon === 'string' ? 'text-lg sm:text-2xl shrink-0' : 'flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-text-secondary'}>{icon}</span> : null}
       </div>
       <div className="flex items-start justify-between gap-3 min-w-0">
         <div
@@ -80,11 +80,11 @@ function KpiCard({
           {displayValue}
         </div>
         {displayIconLabel ? (
-          <div className="max-w-[55%] shrink-0 text-right text-[10px] sm:text-xs font-medium text-text-secondary leading-snug tabular-nums whitespace-pre-line">
+          <div className="max-w-[55%] shrink-0 text-right text-xs font-medium text-text-secondary leading-snug tabular-nums whitespace-pre-line">
             {displayIconLabel}
           </div>
         ) : displayHeaderRight ? (
-          <span className="min-w-0 max-w-[55%] text-right text-[10px] sm:text-xs font-medium text-text-secondary leading-snug tabular-nums break-words">
+          <span className="min-w-0 max-w-[55%] text-right text-xs font-medium text-text-secondary leading-snug tabular-nums break-words">
             {displayHeaderRight}
           </span>
         ) : null}
@@ -92,12 +92,12 @@ function KpiCard({
       {displaySubtitle || displayDetail ? (
         <div className="mt-0.5 sm:mt-1.5 flex flex-row flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 min-w-0">
           {displaySubtitle ? (
-            <div className={`text-xs sm:text-sm ${trendColor} font-medium min-w-0 max-w-full break-words leading-snug`}>
+            <div className={`text-sm ${trendColor} font-medium min-w-0 max-w-full break-words leading-snug`}>
               {arrow ? `${arrow} ` : ''}{displaySubtitle}
             </div>
           ) : null}
           {displayDetail ? (
-            <div className="text-[10px] sm:text-xs text-text-secondary leading-snug tabular-nums text-right min-w-0 break-words">
+            <div className="text-xs text-text-secondary leading-snug tabular-nums text-right min-w-0 break-words">
               {displayDetail}
             </div>
           ) : null}

@@ -674,18 +674,20 @@ export default function App() {
                   ? clearAssetClassSelection
                   : undefined
               }
-            />
+            >
+              <YearlyPerformance
+                embedded
+                yearComparison={profileFeatures.showPatterns ? stats.yearComparison : null}
+                heatmap={stats.heatmap}
+                selectedMonthKey={selectedMonthKey}
+                onSelectMonth={handleHeatmapSelectMonth}
+                title={t.patternsTitle}
+              />
+            </NetWorthChart>
           </div>
         </section>
 
 
-        <YearlyPerformance
-          yearComparison={profileFeatures.showPatterns ? stats.yearComparison : null}
-          heatmap={stats.heatmap}
-          selectedMonthKey={selectedMonthKey}
-          onSelectMonth={handleHeatmapSelectMonth}
-          title={t.patternsTitle}
-        />
 
         {viewStats.hasHousing && profileFeatures.showHousingSection && (
           <MortgageCard housing={viewStats.housing} />

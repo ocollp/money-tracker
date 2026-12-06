@@ -1,6 +1,6 @@
 import { useMemo, useState, memo, useCallback } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
-import { formatMoney } from '../utils/formatters';
+import { formatMoney, formatPercent } from '../utils/formatters';
 import { useI18n } from '../i18n/I18nContext.jsx';
 import { usePrivacy } from '../context/PrivacyContext.jsx';
 import { shouldSuppressPointerClick } from '../lib/touchGestureGuard.js';
@@ -91,7 +91,7 @@ function HousingHiddenRow({ name, color, formatName, onShow, t }) {
   return (
     <div className="flex items-center gap-1.5 sm:gap-2 rounded-2xl px-2 py-2.5 sm:px-2.5 opacity-40 hover:opacity-70 transition-opacity duration-200">
       <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0" style={{ background: color }} />
-      <span className="text-xs sm:text-sm text-text-secondary truncate">{formatName(name)}</span>
+      <span className="text-sm text-text-secondary truncate">{formatName(name)}</span>
       <VisibilityButton
         visible={false}
         onToggle={onShow}
@@ -153,7 +153,7 @@ const CustomTooltip = ({ active, payload, formatDisplayName, total, t, hideMoney
         <p className="text-sm font-bold text-text-primary">{formatMoney(d.value)}</p>
       ) : null}
       {typeof t.distributionTooltipPct === 'function' && (
-        <p className={`text-[11px] text-text-secondary/90 ${hideMoney ? 'mt-0 font-semibold text-text-primary' : 'mt-0.5'}`}>
+        <p className={`text-xs text-text-secondary/90 ${hideMoney ? 'mt-0 font-semibold text-text-primary' : 'mt-0.5'}`}>
           {t.distributionTooltipPct(pct.toFixed(1))}
         </p>
       )}
@@ -328,7 +328,7 @@ function DistributionChart({
         )}
       </div>
       {hasSelection && (
-        <p className="mb-3 -mt-1 text-[11px] leading-snug text-text-secondary sm:hidden">
+        <p className="mb-3 -mt-1 text-xs leading-snug text-text-secondary sm:hidden">
           {t.distributionClearHint ?? t.distributionDoubleTapHint ?? ''}
         </p>
       )}
@@ -415,7 +415,7 @@ function DistributionChart({
                 >
                   {hideMoney ? (
                     <>
-                      <span className="text-[10px] leading-tight text-text-secondary sm:text-xs">
+                      <span className="text-xs leading-tight text-text-secondary ">
                         {t.distributionPctOnlyLabel ?? '%'}
                       </span>
                       <span className="text-base font-bold tabular-nums tracking-tight text-text-primary sm:text-lg">
@@ -424,7 +424,7 @@ function DistributionChart({
                     </>
                   ) : (
                     <>
-                      <span className="text-[10px] text-text-secondary sm:text-xs">{t.distributionTotal}</span>
+                      <span className="text-xs text-text-secondary ">{t.distributionTotal}</span>
                       <span className="text-sm font-semibold tabular-nums text-text-primary sm:text-base">
                         {formatMoney(visibleTotal)}
                       </span>
@@ -436,7 +436,7 @@ function DistributionChart({
               <div className="max-w-[min(92%,18rem)] rounded-full border border-white/[0.14] bg-black/50 px-3 py-2 shadow-lg backdrop-blur-md sm:max-w-[80%] sm:px-4 sm:py-2.5">
                 {hideMoney ? (
                   <>
-                    <span className="block text-[10px] leading-tight text-text-secondary sm:text-xs">
+                    <span className="block text-xs leading-tight text-text-secondary ">
                       {t.distributionPctOnlyLabel ?? '%'}
                     </span>
                     <span className="text-sm font-bold tabular-nums tracking-tight text-text-primary sm:text-base">
@@ -445,7 +445,7 @@ function DistributionChart({
                   </>
                 ) : (
                   <>
-                    <span className="block text-[10px] leading-tight text-text-secondary sm:text-xs">
+                    <span className="block text-xs leading-tight text-text-secondary ">
                       {t.distributionTotal}
                     </span>
                     <span className="text-xs font-semibold tabular-nums text-text-primary sm:text-sm">
@@ -476,7 +476,7 @@ function DistributionChart({
                 <div className="flex items-center justify-between gap-1.5 sm:gap-2">
                   <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
                     <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0" style={{ background: c }} />
-                    <span className="text-xs sm:text-sm whitespace-normal break-words text-text-secondary">
+                    <span className="text-sm whitespace-normal break-words text-text-secondary">
                       {displayName(d.name)}
                     </span>
                     {isHousingRow ? (
@@ -490,25 +490,16 @@ function DistributionChart({
                   <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     {!hideMoney ? <MiniSparkline data={sparklines[d.name]} color={c} /> : null}
                     {!hideMoney ? (
-                      <span className="text-xs sm:text-sm font-semibold text-text-primary tabular-nums">{formatMoney(d.value)}</span>
+                      <span className="text-sm font-semibold text-text-primary tabular-nums">{formatMoney(d.value)}</span>
                     ) : null}
                     <span
                       className={`tabular-nums text-right font-semibold text-text-primary ${
-                        hideMoney ? 'text-sm sm:text-base min-w-[3.25rem]' : 'text-[10px] sm:text-xs text-text-secondary w-7 sm:w-9'
+                        hideMoney ? 'text-sm sm:text-base min-w-[3.25rem]' : 'text-xs text-text-secondary w-7 sm:w-9'
                       }`}
                     >
-                      {hideMoney ? `${d.pct.toFixed(1)}%` : `${d.pct.toFixed(0)}%`}
+                      {hideMoney ? formatPercent(d.pct) : `${d.pct.toFixed(0)}%`}
                     </span>
                   </div>
-                </div>
-                <div className="w-full bg-surface rounded-full h-1.5 overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-700"
-                    style={{
-                      width: `${d.pct}%`,
-                      background: `linear-gradient(90deg, ${c}80, ${c})`,
-                    }}
-                  />
                 </div>
               </div>
             );

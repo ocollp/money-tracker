@@ -56,3 +56,8 @@ export function getEntityColor(entity) {
   }
   return ENTITY_COLORS[entity];
 }
+
+export function formatPercent(value, digits = 1) {
+  if (value == null || isNaN(value)) return '—';
+  return `${Number(value).toLocaleString('ca-ES', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
+}

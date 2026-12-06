@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { formatMoney } from '../utils/formatters';
+import { formatMoney, formatPercent } from '../utils/formatters';
 import { useI18n } from '../i18n/I18nContext.jsx';
 import { usePrivacy } from '../context/PrivacyContext.jsx';
 import { DASHBOARD_SECTION_CARD, DASHBOARD_SECTION_TITLE } from '../lib/dashboardSectionStyles.js';
@@ -10,48 +10,34 @@ import {
 } from '../lib/milestones.js';
 
 const THEMES = {
-  liquid: {
-    icon: '💰',
-    card: 'border-violet-400/20 bg-violet-400/[0.05]',
-    iconWrap: 'bg-violet-400/10 ring-violet-300/20',
-    bar: 'from-violet-500 to-violet-300',
-    barDone: 'from-emerald-600 to-emerald-400',
-    pct: 'text-violet-200',
-  },
-  patrimony: {
-    icon: '🏡',
-    card: 'border-violet-400/20 bg-violet-400/[0.05]',
-    iconWrap: 'bg-violet-400/10 ring-violet-300/20',
-    bar: 'from-violet-500 to-violet-300',
-    barDone: 'from-emerald-600 to-emerald-400',
-    pct: 'text-violet-200',
-  },
+  liquid: { icon: '💰' },
+  patrimony: { icon: '🏡' },
 };
 
 function MilestoneRow({ name, target, progress, theme, t }) {
   const { hideMoney } = usePrivacy();
-  const styles = THEMES[theme];
-  const pctLabel = `${progress.pct.toFixed(1)}%`;
+  const { icon } = THEMES[theme];
+  const pctLabel = formatPercent(progress.pct);
   const goalLabel = formatMoney(target);
 
   return (
     <div
-      className={`relative overflow-hidden rounded-xl border px-3 py-2.5 sm:px-3.5 sm:py-3 ${styles.card}`}
+      className="py-1"
     >
       <div className="flex items-start gap-2.5">
         <div
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm ring-1 ${styles.iconWrap}`}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-sm"
           aria-hidden
         >
-          {styles.icon}
+          {icon}
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2 mb-1">
-            <p className="text-xs sm:text-sm font-medium text-text-secondary leading-snug truncate">{name}</p>
+            <p className="text-sm font-medium text-text-secondary leading-snug truncate">{name}</p>
             <span
-              className={`text-xs sm:text-sm font-semibold tabular-nums shrink-0 ${
-                progress.achieved ? 'text-positive' : styles.pct
+              className={`text-sm font-semibold tabular-nums shrink-0 ${
+                progress.achieved ? 'text-positive' : 'text-text-primary'
               }`}
             >
               {progress.achieved ? t.milestonesAchieved : pctLabel}
@@ -61,21 +47,17 @@ function MilestoneRow({ name, target, progress, theme, t }) {
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
               <p className="text-base font-bold tracking-tight text-text-primary tabular-nums">
                 {formatMoney(progress.current)}
-                <span className="text-xs sm:text-sm font-medium text-text-secondary"> de {goalLabel}</span>
+                <span className="text-sm font-medium text-text-secondary"> de {goalLabel}</span>
               </p>
             </div>
           ) : (
-            <p className={`text-base font-bold tabular-nums mb-2 ${styles.pct}`}>{pctLabel}</p>
+            <p className={'text-base font-bold tabular-nums mb-2 text-text-primary'}>{pctLabel}</p>
           )}
-          <div className="w-full bg-black/20 rounded-full h-2 overflow-hidden ring-1 ring-inset ring-white/[0.05]">
+          <div className="w-full bg-white/[0.06] rounded-full h-2 overflow-hidden">
             <div
-              className={`h-full rounded-full transition-all duration-700 relative ${
-                progress.achieved ? styles.barDone : styles.bar
-              }`}
+              className={`h-full rounded-full transition-all duration-700 ${progress.achieved ? 'bg-positive' : 'bg-goal'}`}
               style={{ width: `${progress.pct}%` }}
-            >
-              <div className="absolute inset-0 rounded-full bg-gradient-to-r from-transparent to-white/20" />
-            </div>
+            />
           </div>
 
         </div>
@@ -92,7 +74,7 @@ function MilestonesCard({ liquidCurrent, patrimonyCurrent, showWealthGoals = tru
   return (
     <div className={`h-full ${DASHBOARD_SECTION_CARD}`}>
       <h3 className={`${DASHBOARD_SECTION_TITLE} text-base mb-2.5`}>{t.milestonesTitle}</h3>
-      <div className="space-y-2">
+      <div className="space-y-4">
         {showWealthGoals && <>
         <MilestoneRow
           name={t.milestonesLiquidName}
@@ -111,7 +93,7 @@ function MilestonesCard({ liquidCurrent, patrimonyCurrent, showWealthGoals = tru
           t={t}
         />
         </>}
-        {carGoal && <div className={showWealthGoals ? 'pt-2' : ''}>{carGoal}</div>}
+        {carGoal}
       </div>
     </div>
   );
