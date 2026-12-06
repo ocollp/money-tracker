@@ -2,8 +2,8 @@ import { usePrivacy } from '../context/PrivacyContext.jsx';
 import { formatMoney } from '../utils/formatters.js';
 import { carPaymentPlan } from '../lib/carPaymentPlan.js';
 
-const dates = ['2027-02', '2027-05'];
-const dateLabels = ['Febrer de 2026', 'Maig de 2027'];
+const dates = ['2026-12', '2027-05'];
+const dateLabels = ['Desembre de 2026', 'Maig de 2027'];
 
 export default function CarPaymentPlan({ people, emojis }) {
   const { hideMoney } = usePrivacy();
@@ -12,7 +12,7 @@ export default function CarPaymentPlan({ people, emojis }) {
   const valid = plans.every(Boolean);
   return <section className="border-t border-white/[0.08] pt-4 space-y-4" aria-label="Pla de pagaments del cotxe">
     <div className="flex flex-wrap items-baseline justify-between gap-2">
-      <h5 className="text-sm font-medium text-text-primary">El cotxe en dos pagaments</h5>
+      <h5 className="text-sm font-medium text-text-primary">Dos pagaments</h5>
     </div>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {['Primer pagament', 'Liquidació'].map((title, index) => <div key={title} className="min-w-0 rounded-xl border border-white/[0.08] bg-black/10 p-3.5 space-y-4">
