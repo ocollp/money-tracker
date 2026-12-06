@@ -152,6 +152,17 @@ describe('groupByMonth', () => {
     expect(m.key).toBe('2024-01');
   });
 
+  it('adds the mortgage account to the shared fund, outside personal liquid', () => {
+    const csv =
+      HEADER +
+      '01/01/2024,1,2024,Cash,Efectivo,Bank,1000\n' +
+      '01/01/2024,1,2024,Cash,Cuenta compartida flexible,Trade Republic,2000\n' +
+      '01/01/2024,1,2024,Invertido,Cuenta compartida,BBVA,500';
+    const m = groupByMonth(parseCSV(csv))[0];
+    expect(m.travelFund).toBe(2500);
+    expect(m.liquidTotal).toBe(1000);
+  });
+
   it('sorts months chronologically', () => {
     const csv =
       HEADER +

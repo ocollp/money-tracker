@@ -18,6 +18,7 @@ function KpiCard({
   privacyPct,
   onClick,
   selected = false,
+  children,
 }) {
   const { hideMoney } = usePrivacy();
   const [showTip, setShowTip] = useState(false);
@@ -102,6 +103,7 @@ function KpiCard({
           ) : null}
         </div>
       ) : null}
+      {children}
       {tooltip && showTip && (
         <div className="absolute z-20 left-3 right-3 top-full mt-1 glass-card p-3 text-xs text-text-secondary leading-relaxed shadow-xl">
           {tooltip}

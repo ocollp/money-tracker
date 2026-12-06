@@ -48,29 +48,26 @@ function MilestoneRow({ name, target, progress, theme, t }) {
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2 mb-1">
-            <p className="text-xs font-medium text-text-secondary leading-snug truncate">{name}</p>
+            <p className="text-xs sm:text-sm font-medium text-text-secondary leading-snug truncate">{name}</p>
             <span
-              className={`text-[11px] font-semibold tabular-nums shrink-0 ${
+              className={`text-xs sm:text-sm font-semibold tabular-nums shrink-0 ${
                 progress.achieved ? 'text-positive' : styles.pct
               }`}
             >
               {progress.achieved ? t.milestonesAchieved : pctLabel}
             </span>
           </div>
-
           {!hideMoney ? (
-            <p className="text-sm font-bold tracking-tight text-text-primary tabular-nums mb-2">
-              {formatMoney(progress.current)}
-              <span className="text-[11px] font-medium text-text-secondary/50">
-                {' '}
-                / {goalLabel}
-              </span>
-            </p>
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+              <p className="text-base font-bold tracking-tight text-text-primary tabular-nums">
+                {formatMoney(progress.current)}
+                <span className="text-xs sm:text-sm font-medium text-text-secondary"> de {goalLabel}</span>
+              </p>
+            </div>
           ) : (
-            <p className={`text-sm font-bold tabular-nums mb-2 ${styles.pct}`}>{pctLabel}</p>
+            <p className={`text-base font-bold tabular-nums mb-2 ${styles.pct}`}>{pctLabel}</p>
           )}
-
-          <div className="w-full bg-black/20 rounded-full h-1.5 overflow-hidden ring-1 ring-inset ring-white/[0.05]">
+          <div className="w-full bg-black/20 rounded-full h-2 overflow-hidden ring-1 ring-inset ring-white/[0.05]">
             <div
               className={`h-full rounded-full transition-all duration-700 relative ${
                 progress.achieved ? styles.barDone : styles.bar
@@ -105,7 +102,6 @@ function MilestonesCard({ liquidCurrent, patrimonyCurrent, showWealthGoals = tru
           t={t}
         />
         </>}
-        {carGoal}
         {showWealthGoals && <>
         <MilestoneRow
           name={t.milestonesPatrimonyName}
@@ -115,6 +111,7 @@ function MilestonesCard({ liquidCurrent, patrimonyCurrent, showWealthGoals = tru
           t={t}
         />
         </>}
+        {carGoal && <div className={showWealthGoals ? 'pt-2' : ''}>{carGoal}</div>}
       </div>
     </div>
   );

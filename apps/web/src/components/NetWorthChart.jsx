@@ -38,7 +38,7 @@ function CustomCursor({ points, height }) {
   return (
     <line
       x1={x} y1={0} x2={x} y2={height}
-      stroke="#38bdf860" strokeWidth={1} strokeDasharray="4 3"
+      stroke="#d946ef60" strokeWidth={1} strokeDasharray="4 3"
     />
   );
 }
@@ -244,9 +244,9 @@ function NetWorthChart({
             <AreaChart key={animKey} data={data} margin={chartMargin}>
               <defs>
                 <linearGradient id="netWorthGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#38bdf8" stopOpacity={0.32} />
-                  <stop offset="40%" stopColor="#38bdf8" stopOpacity={0.08} />
-                  <stop offset="100%" stopColor="#38bdf8" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#d946ef" stopOpacity={0.32} />
+                  <stop offset="40%" stopColor="#d946ef" stopOpacity={0.08} />
+                  <stop offset="100%" stopColor="#d946ef" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <XAxis
@@ -290,9 +290,9 @@ function NetWorthChart({
             />
             <Tooltip content={renderTooltip} cursor={<CustomCursor />} />
             <Area
-              type="monotone" dataKey="total" stroke="#38bdf8" strokeWidth={2.5}
+              type="monotone" dataKey="total" stroke="#d946ef" strokeWidth={2.5}
               fill="url(#netWorthGrad)" dot={false}
-              activeDot={{ r: 5, fill: '#38bdf8', stroke: '#38bdf840', strokeWidth: 6 }}
+              activeDot={{ r: 5, fill: '#d946ef', stroke: '#d946ef40', strokeWidth: 6 }}
               isAnimationActive={!reduceMotion}
               animationDuration={reduceMotion ? 0 : narrow ? 350 : 500}
               animationEasing="ease-out"
@@ -300,7 +300,7 @@ function NetWorthChart({
             {lastPoint && (
               <ReferenceDot
                 x={lastPoint.idx} y={lastPoint.total}
-                r={4} fill="#38bdf8" stroke="#0f172a" strokeWidth={2}
+                r={4} fill="#d946ef" stroke="#0f172a" strokeWidth={2}
                 isFront
               />
             )}

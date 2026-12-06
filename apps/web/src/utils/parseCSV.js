@@ -1,5 +1,8 @@
+import { EVEN_SHARED_FUND_ENTITY } from '../lib/sharedFund.js';
 const VIVIENDA_PERSONAL = 'Vivienda personal';
 const INVERTIDO = 'Invertido';
+
+const SHARED_FUND_CATEGORIES = new Set(['Cuenta compartida flexible', 'Cuenta compartida']);
 
 export function mergeFixedHousingSheetRows(rows, opts) {
   const amount = opts?.amount;
@@ -107,7 +110,7 @@ export function parseSheetMatrix(values) {
 
     const { month, year } = parsedDate;
     const isHousing = category === VIVIENDA_PERSONAL || category === 'Hipoteca' || category === 'Arras vivienda';
-    const isTravel = category === 'Cuenta compartida flexible';
+    const isTravel = SHARED_FUND_CATEGORIES.has(category);
 
     rows.push({ date, month, year, type, category, entity, amount, isHousing, isTravel });
   }
@@ -150,6 +153,9 @@ export function groupByMonth(rows) {
         housingDeposit: 0,
         mortgageDebt: 0,
         travelFund: 0,
+        travelFundEven: 0,
+        travelFundFlexible: 0,
+        travelAccounts: {},
         byEntity: {},
         byEntityLiquid: {},
         byEntityHousing: {},
@@ -169,7 +175,12 @@ export function groupByMonth(rows) {
       if (row.category === VIVIENDA_PERSONAL) m.byEntityHousing[row.entity].value = row.amount;
       if (row.category === 'Hipoteca') m.byEntityHousing[row.entity].debt = row.amount;
     } else if (row.isTravel) {
-      m.travelFund = row.amount;
+      m.travelFund += row.amount;
+      const accountKey = `${row.category}|${row.entity}`;
+      const account = m.travelAccounts[accountKey] ??= { category: row.category, entity: row.entity, amount: 0 };
+      account.amount += row.amount;
+      if (row.category === 'Cuenta compartida' && row.entity.toLowerCase() === EVEN_SHARED_FUND_ENTITY) m.travelFundEven += row.amount;
+      if (row.category === 'Cuenta compartida flexible') m.travelFundFlexible += row.amount;
     } else {
       m.liquidTotal += row.amount;
       m.byEntityLiquid[row.entity] = (m.byEntityLiquid[row.entity] || 0) + row.amount;

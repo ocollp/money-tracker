@@ -20,20 +20,18 @@ import {
   SPREADSHEET_ID_2,
   SPREADSHEET_ID_3,
   API_URL,
-  TRAVEL_PATRIMONY_SHARE,
 } from './config';
 import { SHEET_AUTH_ERRORS } from './services/sheetsApi';
 import { usePasskey } from './hooks/usePasskey.js';
 import SideDrawer, { useSidebarLayout } from './components/SideDrawer';
+import SharedFundAccounts from './components/SharedFundAccounts.jsx';
 import KpiCard from './components/KpiCard';
 import NetWorthChart from './components/NetWorthChart';
 import DistributionChart from './components/DistributionChart';
-import Heatmap from './components/Heatmap';
+import YearlyPerformance from './components/YearlyPerformance.jsx';
 import MonthViewBanner from './components/MonthViewBanner';
-import Patterns from './components/Patterns';
 import MilestonesCard from './components/MilestonesCard';
 import CarGoal from './components/CarGoal';
-import YearAgoCard from './components/YearAgoCard';
 import MortgageCard from './components/MortgageCard';
 import DashboardLoadingShell from './components/DashboardLoadingShell';
 import DashboardHeader from './components/DashboardHeader';
@@ -395,8 +393,6 @@ export default function App() {
     ? 4
     : (profileFeatures.showCurrentMonthKpi ? 1 : 0) +
       1 +
-      1 +
-      (viewStats.hasTravel && profileFeatures.showTravelKpi ? 1 : 0) +
       (viewStats.hasHousing && profileFeatures.showPatrimonyKpi ? 1 : 0);
   const kpiGridCols =
     kpiCount >= 4
@@ -408,14 +404,6 @@ export default function App() {
 
   const travelPct = viewStats.travel?.changeVsPrevPct;
   const travelDelta = viewStats.travel?.changeVsPrev;
-  const remuneratedName = 'Compte remunerat';
-  const remuneratedSeries = viewStats.assetClassEvolution ?? [];
-  const remuneratedCurrent = Number(remuneratedSeries.at(-1)?.[remuneratedName] ?? 0) || 0;
-  const remuneratedPrevious = remuneratedSeries.length >= 2
-    ? Number(remuneratedSeries.at(-2)?.[remuneratedName] ?? 0) || 0
-    : null;
-  const remuneratedDelta = remuneratedPrevious != null ? remuneratedCurrent - remuneratedPrevious : null;
-  const remuneratedPct = remuneratedPrevious ? (remuneratedDelta / remuneratedPrevious) * 100 : null;
   const includeTravelInMonthKpi = Boolean(
     profileFeatures.showCurrentMonthKpi && !entityChange && viewStats.hasTravel && viewStats.travel,
   );
@@ -469,7 +457,7 @@ export default function App() {
   const patrimonyForMilestones =
     viewStats.currentTotalWealth -
     (viewStats.hasTravel && viewStats.travel
-      ? (viewStats.travel.current ?? 0) * (1 - TRAVEL_PATRIMONY_SHARE)
+      ? (viewStats.travel.current ?? 0) - (viewStats.travel.ownCurrent ?? 0)
       : 0);
 
   return (
@@ -572,6 +560,7 @@ export default function App() {
             <>
               {profileFeatures.showCurrentMonthKpi && (
                 <KpiCard
+                  className={kpiCount === 3 ? 'col-span-2' : ''}
                   title={t.kpiCurrentMonth}
                   value={formatChange(monthDelta)}
                   privacyPct={monthDeltaPct}
@@ -591,38 +580,13 @@ export default function App() {
                 trend={liquidDelta != null ? liquidDelta : 0}
                 icon="💰"
               />
-              <KpiCard
-                title="Compte remunerat"
-                value={formatMoney(remuneratedCurrent)}
-                privacyPct={remuneratedPct}
-                subtitle={remuneratedDelta != null ? t.kpiVsPrevMonth(formatChangeAbs(remuneratedDelta)) : null}
-                trend={remuneratedDelta != null ? remuneratedDelta : 0}
-                icon={<span aria-label="Trade Republic" className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[10px] font-extrabold tracking-tight text-slate-950 shadow-sm shadow-black/10 ring-1 ring-black/10">TR</span>}
-                selected={selectedAssetClasses.includes(remuneratedName)}
-                onClick={() => handleDistributionEntitySelect(remuneratedName)}
-              />
-              {viewStats.hasTravel && viewStats.travel && profileFeatures.showTravelKpi && (
-                <KpiCard
-                  title={t.travelTitle}
-                  value={formatMoney(viewStats.travel.current ?? 0)}
-                  privacyPct={travelPct}
-                  subtitle={
-                    travelDelta != null
-                      ? t.kpiVsPrevMonth(formatChangeAbs(travelDelta))
-                      : null
-                  }
-                  trend={travelDelta != null ? travelDelta : 0}
-                  icon="👩🏻‍❤️‍👩🏼"
-                />
-              )}
               {viewStats.hasHousing && profileFeatures.showPatrimonyKpi && (
                 <KpiCard
-                  className={kpiCount === 3 ? 'col-span-2' : ''}
                   title={t.kpiTotalWealth}
                   value={formatMoney(
                     viewStats.currentTotalWealth -
                       (viewStats.hasTravel && viewStats.travel
-                        ? (viewStats.travel.current ?? 0) * (1 - TRAVEL_PATRIMONY_SHARE)
+                        ? (viewStats.travel.current ?? 0) - (viewStats.travel.ownCurrent ?? 0)
                         : 0),
                   )}
                   subtitle={
@@ -641,9 +605,19 @@ export default function App() {
           )}
         </section>
 
-        {(effectiveProfile === PROFILE_PRIMARY_ID || effectiveProfile === PROFILE_SECONDARY_ID) && (
-          <YearAgoCard stats={displayStats} />
-        )}
+        {!isCategoryGroupedProfile && viewStats.hasTravel && viewStats.travel && profileFeatures.showTravelKpi && (
+            <KpiCard
+              title={t.travelTitle}
+              value={formatMoney(viewStats.travel.current ?? 0)}
+              privacyPct={travelPct}
+              trend={travelDelta != null ? travelDelta : 0}
+              icon="👩🏻‍❤️‍👩🏼"
+            >
+              <SharedFundAccounts accounts={viewStats.travel.accounts} previousAccounts={viewStats.travel.previousAccounts} />
+            </KpiCard>
+          )}
+
+
 
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-stretch">
           {viewStats.assetClassDistribution?.length > 0 ? (
@@ -661,9 +635,19 @@ export default function App() {
               />
             </div>
           ) : null}
+          {profileFeatures.showPatterns && profileFeatures.showMilestones ? (
+            <div className="min-w-0 h-full">
+              <MilestonesCard
+                liquidCurrent={viewStats.current}
+                patrimonyCurrent={patrimonyForMilestones}
+                showWealthGoals={effectiveProfile === PROFILE_PRIMARY_ID}
+                carGoal={<CarGoal profiles={effectiveProfiles} profile={effectiveProfile} months={stats.months} appJwt={appJwt} accessToken={accessToken} />}
+              />
+            </div>
+          ) : null}
           <div
             className={`min-w-0 h-full ${
-              viewStats.assetClassDistribution?.length > 0 ? '' : 'lg:col-span-2'
+              viewStats.assetClassDistribution?.length > 0 && !(profileFeatures.showPatterns && profileFeatures.showMilestones) ? '' : 'lg:col-span-2'
             }`}
           >
             <NetWorthChart
@@ -694,48 +678,20 @@ export default function App() {
           </div>
         </section>
 
-          {profileFeatures.showPatterns && profileFeatures.showMilestones ? (
-            <div className="min-w-0 w-full">
-              <MilestonesCard
-                liquidCurrent={viewStats.current}
-                patrimonyCurrent={patrimonyForMilestones}
-                showWealthGoals={effectiveProfile === PROFILE_PRIMARY_ID}
-                carGoal={<CarGoal profiles={effectiveProfiles} profile={effectiveProfile} months={stats.months} appJwt={appJwt} accessToken={accessToken} />}
-              />
-            </div>
-          ) : null}
 
-        {viewStats.hasHousing && profileFeatures.showHousingSection && (
-          <MortgageCard
-            housing={viewStats.housing}
-            amortization={
-              viewStats.patrimonyBreakdown?.housing > 0
-                ? viewStats.patrimonyBreakdown.housing
-                : null
-            }
-          />
-        )}
-
-        {profileFeatures.showPatterns ? (
-        <section className="space-y-4 sm:space-y-6">
-
-          <div className="min-w-0 w-full">
-            <Patterns yearComparison={viewStats.yearComparison} heatmap={viewStats.heatmap} />
-          </div>
-        </section>
-        ) : null}
-
-        <Heatmap
-          data={stats.heatmap}
+        <YearlyPerformance
+          yearComparison={profileFeatures.showPatterns ? stats.yearComparison : null}
+          heatmap={stats.heatmap}
           selectedMonthKey={selectedMonthKey}
           onSelectMonth={handleHeatmapSelectMonth}
-          trimEmptyMonths={profileFeatures.trimEmptyHeatmapMonths}
-          title={
-            viewStats.hasHousing
-              ? (t.heatmapTitleWithHousing ?? t.heatmapTitle)
-              : t.heatmapTitle
-          }
+          title={t.patternsTitle}
         />
+
+        {viewStats.hasHousing && profileFeatures.showHousingSection && (
+          <MortgageCard housing={viewStats.housing} />
+        )}
+
+
 
 
 

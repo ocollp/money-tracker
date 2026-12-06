@@ -1,3 +1,8 @@
+export const CAR_PAYMENTS = [
+  { title: 'Primer pagament', date: '2026-12', label: 'Desembre', total: 12000 },
+  { title: 'Liquidació', date: '2027-03', label: 'Març', total: 14000 },
+];
+
 const monthIndex = key => {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(key || '')) return null;
   const [year, month] = key.split('-').map(Number);
