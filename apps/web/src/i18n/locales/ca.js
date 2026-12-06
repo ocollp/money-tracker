@@ -86,7 +86,7 @@ export const t = {
   heatmapMonthSelected: (label) => `Mes seleccionat: ${label}`,
   monthViewActive: (label) => `Vista de ${label}`,
   monthViewClear: "Tornar a l'actual",
-  patternsTitle: "Evolució per anys",
+  patternsTitle: "Evolució per anys del patrimoni total",
   patternsCurrentYear: "en curs",
   patternsMonths: "mesos",
   patternsMonthUp: (n) => `${n}↑`,
@@ -150,6 +150,7 @@ export const t = {
   },
   mortgageDebtLabel: "Deute",
   mortgageEquityLabel: "Patrimoni net",
+  monthsLong: ['Gener', 'Febrer', 'Març', 'Abril', 'Maig', 'Juny', 'Juliol', 'Agost', 'Setembre', 'Octubre', 'Novembre', 'Desembre'],
   monthsShort: [
     "Gen",
     "Feb",
