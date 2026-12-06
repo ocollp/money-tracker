@@ -38,7 +38,7 @@ function CustomCursor({ points, height }) {
   return (
     <line
       x1={x} y1={0} x2={x} y2={height}
-      stroke="#d946ef60" strokeWidth={1} strokeDasharray="4 3"
+      stroke="#f0abfc60" strokeWidth={1} strokeDasharray="4 3"
     />
   );
 }
@@ -61,11 +61,12 @@ const RANGE_KEYS = ['3', '6', '12', 'all'];
 function NetWorthChart({
   months,
   totals,
-  title = 'Evolució del patrimoni',
+  title = 'Evolució del patrimoni total',
   subtitle = null,
   tooltipLabel = 'Patrimoni',
   selectedEntity,
   onClearEntity,
+  children,
 }) {
   const { t } = useI18n();
   const { hideMoney } = usePrivacy();
@@ -244,9 +245,9 @@ function NetWorthChart({
             <AreaChart key={animKey} data={data} margin={chartMargin}>
               <defs>
                 <linearGradient id="netWorthGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#d946ef" stopOpacity={0.32} />
-                  <stop offset="40%" stopColor="#d946ef" stopOpacity={0.08} />
-                  <stop offset="100%" stopColor="#d946ef" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#f0abfc" stopOpacity={0.18} />
+                  <stop offset="40%" stopColor="#f0abfc" stopOpacity={0.05} />
+                  <stop offset="100%" stopColor="#f0abfc" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <XAxis
@@ -290,9 +291,9 @@ function NetWorthChart({
             />
             <Tooltip content={renderTooltip} cursor={<CustomCursor />} />
             <Area
-              type="monotone" dataKey="total" stroke="#d946ef" strokeWidth={2.5}
+              type="monotone" dataKey="total" stroke="#f0abfc" strokeWidth={2.5}
               fill="url(#netWorthGrad)" dot={false}
-              activeDot={{ r: 5, fill: '#d946ef', stroke: '#d946ef40', strokeWidth: 6 }}
+              activeDot={{ r: 5, fill: '#f0abfc', stroke: '#f0abfc40', strokeWidth: 6 }}
               isAnimationActive={!reduceMotion}
               animationDuration={reduceMotion ? 0 : narrow ? 350 : 500}
               animationEasing="ease-out"
@@ -300,7 +301,7 @@ function NetWorthChart({
             {lastPoint && (
               <ReferenceDot
                 x={lastPoint.idx} y={lastPoint.total}
-                r={4} fill="#d946ef" stroke="#0f172a" strokeWidth={2}
+                r={4} fill="#f0abfc" stroke="#0f172a" strokeWidth={2}
                 isFront
               />
             )}
@@ -327,6 +328,7 @@ function NetWorthChart({
           </div>
         ) : null}
       </div>
+      {children}
     </div>
   );
 }
