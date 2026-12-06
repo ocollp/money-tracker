@@ -7,7 +7,7 @@ import {
   TRAVEL_MONTHLY_SAVING,
 } from '../config.js';
 import { buildAssetClassSeries, buildCategoryGroupedAssetClassSeries } from './assetClassBuckets.js';
-import { ownSharedFund, ownSharedFundInPatrimony, sharedFundShare } from '../lib/sharedFund.js';
+import { ownSharedFund, sharedFundShare } from '../lib/sharedFund.js';
 import { getProfileFeatures, TERTIARY_CATEGORY_BUCKETS } from '../lib/profileConfig.js';
 
 export function buildCarriedForwardSeries(values) {
@@ -124,7 +124,6 @@ function fillMissingMonths(months, housingValueOf = (m) => (m.housingValue || 0)
 export function computeStatistics(months, options = {}) {
   const travelShare = options.travelShare ?? sharedFundShare(options.profileId);
   const ownTravel = m => ownSharedFund(m, travelShare);
-  const ownTravelInPatrimony = m => ownSharedFundInPatrimony(m, travelShare);
   if (!months.length) return null;
 
   const fixedHousingVal =
@@ -417,7 +416,7 @@ export function computeStatistics(months, options = {}) {
     : null;
 
   const travelAdjPatrimonyKpi = (m) =>
-    hasTravel && m ? (m.travelFund || 0) - ownTravelInPatrimony(m) : 0;
+    hasTravel && m ? (m.travelFund || 0) : 0;
   const patrimonyKpiCurrent =
     totalWealthByMonth[lastIdx] - travelAdjPatrimonyKpi(latestMonth);
   const patrimonyKpiPrevious =
@@ -437,14 +436,12 @@ export function computeStatistics(months, options = {}) {
       ? ((housingEffective[lastIdx] || 0) + (mortgageEffective[lastIdx] || 0)) -
         ((housingEffective[lastIdx - 1] || 0) + (mortgageEffective[lastIdx - 1] || 0))
       : null;
-  const travelInPatrimonyChangeVsPrev =
-    travelChangeVsPrev != null ? ownTravelInPatrimony(latestMonth) - ownTravelInPatrimony(months[months.length - 2]) : null;
   const patrimonyBreakdown =
     patrimonyKpiChangeVsPrev == null
       ? null
       : {
           liquid: changeVsPrev ?? 0,
-          travel: travelInPatrimonyChangeVsPrev ?? 0,
+          travel: 0,
           housing: housingEquityChangeVsPrev ?? 0,
           total: patrimonyKpiChangeVsPrev,
         };
@@ -567,7 +564,7 @@ export function computeStatistics(months, options = {}) {
     const month = months[i];
     const summary = yearSummary[month.date.getFullYear()];
     if (!summary) continue;
-    summary.patrimony = totalWealthByMonth[i] - ((month.travelFund || 0) - ownTravelInPatrimony(month));
+    summary.patrimony = totalWealthByMonth[i] - (month.travelFund || 0);
     summary.patrimonyMonth = month.label;
   }
   const yearComparison = buildYearComparison(yearSummary);
@@ -664,7 +661,7 @@ export function computeStatistics(months, options = {}) {
     },
     travel: {
       current: latestTravelFund,
-      ownCurrent: ownTravelInPatrimony(latestMonth),
+      ownCurrent: 0,
       accounts: Object.values(latestMonth.travelAccounts ?? {}),
       previousAccounts: months.length > 1 ? months[months.length - 2].travelAccounts ?? {} : null,
       changeVsPrev: travelChangeVsPrev,

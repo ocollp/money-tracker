@@ -34,7 +34,6 @@ export const TERTIARY_DISTRIBUTION_COLORS = {
 };
 
 export const SECONDARY_DISTRIBUTION_COLORS = {
-  [ASSET_CLASS_LABELS.pension]: '#0ea5e9',
   'Fons indexat': COLOR_ACCIONS,
 };
 
