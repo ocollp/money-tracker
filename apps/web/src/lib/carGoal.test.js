@@ -2,6 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { carGoal, remuneratedBalance, savingsPaceBalance, carSavingsBalance } from './carGoal.js';
 
 describe('car goal', () => {
+  it('leaves travel and BBVA shared accounts out of car savings', () => {
+    const month = { travelFund: 2000, travelFundEven: 400, travelFundFlexible: 600, entries: [
+      { category: 'Cuenta flexible', entity: 'Trade Republic', type: 'Cash', amount: 8000 },
+    ] };
+    expect(carSavingsBalance(month, 0.65)).toBeCloseTo(8650);
+    expect(carSavingsBalance(month, 0.35)).toBeCloseTo(8350);
+  });
   it('adds only each owner’s share of the shared fund to car savings', () => {
     const month = { travelFund: 1391, entries: [
       { category: 'Cuenta flexible', entity: 'Trade Republic', type: 'Cash', amount: 8000 },

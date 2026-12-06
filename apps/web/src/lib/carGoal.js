@@ -1,4 +1,4 @@
-import { ownSharedFund } from './sharedFund.js';
+import { ownSharedFundInPatrimony } from './sharedFund.js';
 import { classifyLiquidEntry } from '../utils/assetClassBuckets.js';
 
 export function remuneratedBalance(month) {
@@ -10,7 +10,7 @@ export function remuneratedBalance(month) {
 export function carSavingsBalance(month, share) {
   const personal = savingsPaceBalance(month);
   if (personal == null) return null;
-  return personal + ownSharedFund(month, share);
+  return personal + ownSharedFundInPatrimony(month, share);
 }
 
 export function carGoal(price, olga, andrea) {

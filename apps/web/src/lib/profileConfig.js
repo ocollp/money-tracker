@@ -5,6 +5,7 @@ import {
 } from '../config.js';
 import { ASSET_CLASS_LABELS } from '../utils/assetClassBuckets.js';
 import {
+  COLOR_ACCIONS,
   COLOR_ESTALVI_LIQUID,
   COLOR_PENSION,
   COLOR_REMUNERAT,
@@ -30,6 +31,11 @@ export const TERTIARY_DISTRIBUTION_COLORS = {
   'Comptes remunerats': COLOR_REMUNERAT,
   [ASSET_CLASS_LABELS.pension]: COLOR_PENSION,
   Efectivo: COLOR_ESTALVI_LIQUID,
+};
+
+export const SECONDARY_DISTRIBUTION_COLORS = {
+  [ASSET_CLASS_LABELS.pension]: '#0ea5e9',
+  'Fons indexat': COLOR_ACCIONS,
 };
 
 const DEFAULT_FEATURES = {

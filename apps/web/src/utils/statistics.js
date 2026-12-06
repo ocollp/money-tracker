@@ -309,8 +309,6 @@ export function computeStatistics(months, options = {}) {
     ...Object.keys(latestMonth.byEntityLiquid),
     ...Object.keys(byEntityHousing),
   ])];
-  const totalForDistribution =
-    current + (housingWealth[lastIdx] || 0) + (mortgageWealth[lastIdx] || 0);
   const distributionRaw = [];
   const includeHousingWealth = firstMortgageIdx >= 0 && lastIdx >= firstMortgageIdx;
   for (const name of allEntityNames) {

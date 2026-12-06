@@ -23,8 +23,9 @@ it('keeps sheet access after a temporary failure and allows retrying without sig
   const root = createRoot(container);
   const financeConfig = { spreadsheetId: 'test-sheet', profileLabels: { primary: 'Olga' }, profileEmojis: {} };
   let result;
+  const capture = value => { result = value; };
   function Harness() {
-    result = useSheetFinanceData({ accessToken: 'test', appJwt: 'test', profile: 'primary', financeConfig });
+    capture(useSheetFinanceData({ accessToken: 'test', appJwt: 'test', profile: 'primary', financeConfig }));
     return null;
   }
   try {
@@ -52,9 +53,10 @@ it('loads the saved profile sheet after an initial sheet was denied', async () =
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const root = createRoot(document.createElement('div'));
   let result;
+  const capture = value => { result = value; };
   const base = { profileLabels: { primary: 'Olga' }, profileEmojis: {} };
   function Harness({ config }) {
-    result = useSheetFinanceData({ accessToken: 'test', appJwt: 'test', profile: 'primary', financeConfig: config });
+    capture(useSheetFinanceData({ accessToken: 'test', appJwt: 'test', profile: 'primary', financeConfig: config }));
     return null;
   }
   try {
@@ -89,9 +91,10 @@ it('discards a late background response after switching profiles', async () => {
   const root = createRoot(document.createElement('div'));
   const config = { spreadsheetId: 'olga', spreadsheetId2: 'andrea', profileLabels: {}, profileEmojis: {} };
   let result;
+  const capture = value => { result = value; };
   const observed = [];
   function Harness({ profile }) {
-    result = useSheetFinanceData({ accessToken: 'test', appJwt: 'test', profile, financeConfig: config });
+    capture(useSheetFinanceData({ accessToken: 'test', appJwt: 'test', profile, financeConfig: config }));
     observed.push([profile, result.stats?.current]);
     return null;
   }

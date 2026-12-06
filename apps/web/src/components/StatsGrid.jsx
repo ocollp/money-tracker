@@ -1,4 +1,4 @@
-import { formatMoney, formatChange, formatPct } from '../utils/formatters';
+import { formatMoney, formatChange } from '../utils/formatters';
 
 export default function StatsGrid({ stats }) {
   const sections = [

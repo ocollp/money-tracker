@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import { computeStatistics } from '../utils/statistics';
 import {
   fetchSheetData,
@@ -34,7 +34,7 @@ function readInitialCache(sheetId, profile) {
 
 export function useSheetFinanceData({ accessToken, appJwt, profile, financeConfig, onAuthExpired }) {
   const onAuthExpiredRef = useRef(onAuthExpired);
-  onAuthExpiredRef.current = onAuthExpired;
+  useLayoutEffect(() => { onAuthExpiredRef.current = onAuthExpired; });
   const sid1 = financeConfig.spreadsheetId;
   const sid2 = financeConfig.spreadsheetId2;
   const sid3 = financeConfig.spreadsheetId3;
@@ -45,16 +45,18 @@ export function useSheetFinanceData({ accessToken, appJwt, profile, financeConfi
     [financeConfig],
   );
   const statsOptsRef = useRef(statsOpts);
-  statsOptsRef.current = statsOpts;
+  useLayoutEffect(() => { statsOptsRef.current = statsOpts; });
 
   const housingRef = useRef({
     amount: financeConfig.fixedHousingSheetValue,
     entity: financeConfig.fixedHousingSheetEntity,
   });
-  housingRef.current = {
-    amount: financeConfig.fixedHousingSheetValue,
-    entity: financeConfig.fixedHousingSheetEntity,
-  };
+  useLayoutEffect(() => {
+    housingRef.current = {
+      amount: financeConfig.fixedHousingSheetValue,
+      entity: financeConfig.fixedHousingSheetEntity,
+    };
+  });
 
   const useBackend = Boolean(HAS_BACKEND && appJwt);
   const authReady = useBackend ? Boolean(appJwt) : Boolean(accessToken);
@@ -125,7 +127,7 @@ export function useSheetFinanceData({ accessToken, appJwt, profile, financeConfi
   const pendingSecondaryAccessRef = useRef(undefined);
   const pendingTertiaryAccessRef = useRef(undefined);
   const sheetAccessRef = useRef(sheetAccess);
-  sheetAccessRef.current = sheetAccess;
+  useLayoutEffect(() => { sheetAccessRef.current = sheetAccess; });
   const monthsCacheRef = useRef(initialCache.months);
   const lastPayloadRef = useRef(null);
   const lastPayloadSheetRef = useRef(null);
@@ -135,6 +137,7 @@ export function useSheetFinanceData({ accessToken, appJwt, profile, financeConfi
     sheetAccessRef.current = access;
     pendingSecondaryAccessRef.current = undefined;
     pendingTertiaryAccessRef.current = undefined;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional sync/reset when inputs change
     setSheetAccess(access);
     setError(null);
   }, [sid1, sid2, sid3, appJwt, accessToken]);
@@ -250,6 +253,7 @@ export function useSheetFinanceData({ accessToken, appJwt, profile, financeConfi
     if (statsCacheKeyRef.current === statsKey) return;
 
     statsCacheKeyRef.current = statsKey;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional sync/reset when inputs change
     setLoadedStatsKey(statsKey);
     setError(null);
     setLastUpdatedAt(null);
@@ -275,6 +279,7 @@ export function useSheetFinanceData({ accessToken, appJwt, profile, financeConfi
     if (access !== null && !access.id1 && !access.id2 && !access.id3) return;
 
     const hadCachedMonths = Boolean(monthsCacheRef.current?.length);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional sync/reset when inputs change
     if (!hadCachedMonths) setLoading(true);
     setError(null);
 

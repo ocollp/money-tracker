@@ -15,7 +15,6 @@ export default function CarGoal({ profiles, profile, months, appJwt, accessToken
   const sheetId = profiles.find(p => p.id === otherId)?.sheetId;
   useEffect(() => {
     let cancelled = false;
-    setOther(null);
     if (!sheetId) return;
     const request = HAS_BACKEND && appJwt
       ? fetchSheetDataViaBackend(appJwt, sheetId, API_URL)
