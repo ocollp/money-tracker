@@ -13,6 +13,13 @@ import { getProfileFeatures, SECONDARY_DISTRIBUTION_COLORS } from './lib/profile
 import { computeStatisticsAsOf } from './lib/statsForMonth.js';
 import { loadLocalProfileDisplay } from './lib/localProfileDisplay.js';
 import {
+  DEMO_FINANCE_CONFIG,
+  DEMO_USER,
+  enterDemo,
+  exitDemo,
+  isDemoActive,
+} from './lib/demoMode.js';
+import {
   PROFILE_EMAILS,
   PROFILE_PRIMARY_ID,
   PROFILE_SECONDARY_ID,
@@ -30,6 +37,7 @@ import NetWorthChart from './components/NetWorthChart';
 import DistributionChart from './components/DistributionChart';
 import YearlyPerformance from './components/YearlyPerformance.jsx';
 import MonthViewBanner from './components/MonthViewBanner';
+import DemoBanner from './components/DemoBanner';
 import MilestonesCard from './components/MilestonesCard';
 import CarGoal from './components/CarGoal';
 import MortgageCard from './components/MortgageCard';
@@ -81,6 +89,7 @@ export default function App() {
     checkingSession,
     authError,
   } = useGoogleAuth();
+  const [demo, setDemo] = useState(isDemoActive);
   const [profile, setProfile] = useState(getInitialProfile);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [addMonthOpen, setAddMonthOpen] = useState(false);
@@ -110,10 +119,11 @@ export default function App() {
   );
   const hasPersistedProfile = settings != null;
   const financeConfig = useMemo(() => {
+    if (demo) return DEMO_FINANCE_CONFIG;
     const base = buildFinanceConfig(settings);
     if (hasPersistedProfile) return base;
     return applyLocalProfileDisplay(base, loadLocalProfileDisplay());
-  }, [settings, hasPersistedProfile]);
+  }, [demo, settings, hasPersistedProfile]);
 
   useEffect(() => {
     try {
@@ -124,6 +134,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // The demo has a single profile; keep the real saved profile untouched.
+    if (demo) return;
     if (profile === PROFILE_SECONDARY_ID && !financeConfig.spreadsheetId2) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional sync/reset when inputs change
       setProfile(PROFILE_PRIMARY_ID);
@@ -137,7 +149,7 @@ export default function App() {
         localStorage.setItem(PROFILE_KEY, PROFILE_PRIMARY_ID);
       } catch {}
     }
-  }, [financeConfig.spreadsheetId2, financeConfig.spreadsheetId3, profile]);
+  }, [demo, financeConfig.spreadsheetId2, financeConfig.spreadsheetId3, profile]);
 
   const {
     sheetAccess,
@@ -153,9 +165,10 @@ export default function App() {
   } = useSheetFinanceData({
     accessToken,
     appJwt,
-    profile,
+    profile: demo ? PROFILE_PRIMARY_ID : profile,
     financeConfig,
     onAuthExpired: handleAuthExpired,
+    demo,
   });
 
   const statsOpts = useMemo(
@@ -253,7 +266,7 @@ export default function App() {
     }
   }, [selectedAssetClasses, displayStats]);
 
-  const effectiveUser = apiUser || user;
+  const effectiveUser = demo ? DEMO_USER : apiUser || user;
 
   const switchProfile = useCallback((id) => {
     setProfile(id);
@@ -268,6 +281,16 @@ export default function App() {
     googleLogout();
     clearAppJwt();
   }, [googleLogout]);
+  const startDemo = useCallback(() => {
+    enterDemo();
+    setDemo(true);
+  }, []);
+  const stopDemo = useCallback(() => {
+    exitDemo();
+    setDemo(false);
+    setDrawerOpen(false);
+  }, []);
+  const drawerT = useMemo(() => (demo ? { ...t, logout: t.demoExit } : t), [demo, t]);
   const openAddMonth = useCallback(() => {
     setAddMonthOpen(true);
     setDrawerOpen(false);
@@ -281,7 +304,7 @@ export default function App() {
   const pullRefreshDisabled = !displayStats;
   const pullRefreshLoading = Boolean(loading && !stats);
 
-  if (!isLoggedIn || needsRefresh) {
+  if (!demo && (!isLoggedIn || needsRefresh)) {
     return (
       <Suspense fallback={<DashboardLoadingShell />}>
         <LoginScreen
@@ -289,12 +312,13 @@ export default function App() {
           checkingSession={checkingSession}
           authError={authError}
           passkey={passkey}
+          onDemo={startDemo}
         />
       </Suspense>
     );
   }
 
-  if (user && sheetAccess && !sheetAccess.id1 && !sheetAccess.id2 && !sheetAccess.id3) {
+  if (!demo && user && sheetAccess && !sheetAccess.id1 && !sheetAccess.id2 && !sheetAccess.id3) {
     const primarySid = String(financeConfig.spreadsheetId || '').trim();
     const hasPrimarySheetId = Boolean(primarySid);
     const hasSecondarySheetConfigured = Boolean(String(financeConfig.spreadsheetId2 || '').trim());
@@ -364,6 +388,8 @@ export default function App() {
           effectiveProfile={effectiveProfile}
         />
 
+        {demo ? <DemoBanner t={t} onExit={stopDemo} /> : null}
+
         <DashboardLoadingShell loadingLabel={t.loadingData} />
 
         <SideDrawer
@@ -375,10 +401,10 @@ export default function App() {
           effectiveProfiles={effectiveProfiles}
           effectiveProfile={effectiveProfile}
           onSwitchProfile={switchProfile}
-          onLogout={handleLogout}
-          t={t}
+          onLogout={demo ? stopDemo : handleLogout}
+          t={drawerT}
           onAddMonth={openAddMonth}
-          passkey={passkey}
+          passkey={demo ? null : passkey}
         />
       </div>
     );
@@ -477,6 +503,8 @@ export default function App() {
         effectiveProfiles={effectiveProfiles}
         effectiveProfile={effectiveProfile}
       />
+
+      {demo ? <DemoBanner t={t} onExit={stopDemo} /> : null}
 
       {selectedMonthLabel ? (
         <MonthViewBanner
@@ -645,7 +673,7 @@ export default function App() {
                 liquidCurrent={viewStats.current}
                 patrimonyCurrent={patrimonyForMilestones}
                 showWealthGoals={effectiveProfile === PROFILE_PRIMARY_ID}
-                carGoal={<CarGoal profiles={effectiveProfiles} profile={effectiveProfile} months={stats.months} appJwt={appJwt} accessToken={accessToken} />}
+                carGoal={demo ? null : <CarGoal profiles={effectiveProfiles} profile={effectiveProfile} months={stats.months} appJwt={appJwt} accessToken={accessToken} />}
               />
             </div>
           ) : null}
@@ -717,7 +745,7 @@ export default function App() {
         <p className="sm:hidden text-text-secondary/80">{t.pullDownHint}</p>
       </footer>
 
-      {addMonthOpen && stats && (
+      {addMonthOpen && stats && !demo && (
         <Suspense fallback={null}>
           <AddMonthModal
             months={stats.months}
@@ -741,10 +769,10 @@ export default function App() {
         effectiveProfiles={effectiveProfiles}
         effectiveProfile={effectiveProfile}
         onSwitchProfile={switchProfile}
-        onLogout={handleLogout}
-        t={t}
+        onLogout={demo ? stopDemo : handleLogout}
+        t={drawerT}
         onAddMonth={openAddMonth}
-        passkey={passkey}
+        passkey={demo ? null : passkey}
       />
     </div>
   );

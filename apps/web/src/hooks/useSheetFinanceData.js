@@ -17,6 +17,7 @@ import {
 import { financeConfigToStatsOptions } from '../lib/mergeFinanceConfig.js';
 import { readCachedMonths, writeCachedMonths } from '../lib/financeStatsCache.js';
 import { sheetValuesToMonths, sheetValuesFingerprint } from '../lib/sheetMonths.js';
+import { buildDemoSheetValues } from '../lib/demoMode.js';
 
 const POLL_INTERVAL_MS = 45 * 1000;
 
@@ -32,7 +33,7 @@ function readInitialCache(sheetId, profile) {
   return { months, stats: null, loading: false };
 }
 
-export function useSheetFinanceData({ accessToken, appJwt, profile, financeConfig, onAuthExpired }) {
+export function useSheetFinanceData({ accessToken, appJwt, profile, financeConfig, onAuthExpired, demo = false }) {
   const onAuthExpiredRef = useRef(onAuthExpired);
   useLayoutEffect(() => { onAuthExpiredRef.current = onAuthExpired; });
   const sid1 = financeConfig.spreadsheetId;
@@ -59,21 +60,23 @@ export function useSheetFinanceData({ accessToken, appJwt, profile, financeConfi
   });
 
   const useBackend = Boolean(HAS_BACKEND && appJwt);
-  const authReady = useBackend ? Boolean(appJwt) : Boolean(accessToken);
+  const authReady = demo || (useBackend ? Boolean(appJwt) : Boolean(accessToken));
 
   const checkAccess = useMemo(() => {
     if (!authReady) return null;
+    if (demo) return () => Promise.resolve(true);
     return useBackend
       ? (s) => checkSheetAccessViaBackend(appJwt, s, API_URL)
       : (s) => checkSheetAccess(accessToken, s);
-  }, [authReady, useBackend, appJwt, accessToken]);
+  }, [authReady, demo, useBackend, appJwt, accessToken]);
 
   const fetchData = useMemo(() => {
     if (!authReady) return null;
+    if (demo) return () => Promise.resolve(buildDemoSheetValues());
     return useBackend
       ? (s) => fetchSheetDataViaBackend(appJwt, s, API_URL)
       : (s) => fetchSheetData(accessToken, s);
-  }, [authReady, useBackend, appJwt, accessToken]);
+  }, [authReady, demo, useBackend, appJwt, accessToken]);
 
   const PROFILE_PRIMARY = useMemo(
     () => ({

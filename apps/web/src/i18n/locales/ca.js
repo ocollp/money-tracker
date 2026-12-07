@@ -24,6 +24,10 @@ export const t = {
   checkingSession: "Comprovant sessió...",
   reload: "Recarregar la pàgina",
   loginButton: "Entrar amb Google",
+  demoButton: "Veure demo",
+  demoHint: "Amb dades inventades, sense iniciar sessió",
+  demoBanner: "Mode demo: totes les dades són inventades.",
+  demoExit: "Sortir de la demo",
   authErrorDatabaseNotConfigured:
     "El servidor no té MongoDB configurat. A Render → Environment afegeix MONGODB_URI (cadena d’Atlas), JWT_SECRET i desa; després redeploy.",
   authErrorRedirectUri:
