@@ -26,6 +26,7 @@ import {
   SPREADSHEET_ID_2,
   SPREADSHEET_ID_3,
   API_URL,
+  HAS_BACKEND,
 } from './config';
 import { SHEET_AUTH_ERRORS } from './services/sheetsApi';
 import { usePasskey } from './hooks/usePasskey.js';
@@ -405,7 +406,7 @@ export default function App() {
           onSwitchProfile={switchProfile}
           onLogout={handleLogout}
           t={t}
-          onAddMonth={openAddMonth}
+          onAddMonth={HAS_BACKEND && appJwt && stats ? openAddMonth : undefined}
           passkey={passkey}
           demo={demo}
           onToggleDemo={demo ? stopDemo : startDemo}
@@ -775,7 +776,7 @@ export default function App() {
         onSwitchProfile={switchProfile}
         onLogout={handleLogout}
         t={t}
-        onAddMonth={openAddMonth}
+        onAddMonth={HAS_BACKEND && appJwt && stats ? openAddMonth : undefined}
         passkey={passkey}
         demo={demo}
         onToggleDemo={demo ? stopDemo : startDemo}
