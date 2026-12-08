@@ -25,6 +25,10 @@ const LogoutIcon = () => (
   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
 );
 
+const DemoIcon = () => (
+  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 3h6M10 3v6.5L4.6 18.4A1.75 1.75 0 006.1 21h11.8a1.75 1.75 0 001.5-2.6L14 9.5V3M7.5 15h9" /></svg>
+);
+
 const FaceIdIcon = () => (
   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 12h.01M15 12h.01M9.5 15.5a3.5 3.5 0 005 0M7 3.5A1.5 1.5 0 003.5 5v2M17 3.5A1.5 1.5 0 0120.5 5v2M7 20.5A1.5 1.5 0 003.5 19v-2M17 20.5A1.5 1.5 0 0020.5 19v-2" /></svg>
 );
@@ -41,6 +45,8 @@ export default function SideDrawer({
   onLogout,
   t,
   passkey,
+  demo = false,
+  onToggleDemo,
 }) {
   const touchStart = useRef({ x: 0, y: 0 });
 
@@ -154,6 +160,15 @@ export default function SideDrawer({
             disabled={passkey.registering}
           />
         )}
+        {user && onToggleDemo && (
+          <DrawerItem
+            icon={<DemoIcon />}
+            label={demo ? t.demoExit : t.demoEnter}
+            onClick={onToggleDemo}
+            collapsed={collapsed}
+            pressed={demo}
+          />
+        )}
         {user && (
           <DrawerItem icon={<LogoutIcon />} label={t.logout} onClick={onLogout} danger collapsed={collapsed} />
         )}
@@ -204,6 +219,14 @@ export default function SideDrawer({
               disabled={passkey.registering}
             />
           )}
+          {user && onToggleDemo && (
+            <DrawerItem
+              icon={<DemoIcon />}
+              label={demo ? t.demoExit : t.demoEnter}
+              onClick={onToggleDemo}
+              pressed={demo}
+            />
+          )}
           {user && (
             <DrawerItem icon={<LogoutIcon />} label={t.logout} onClick={menuAction(onLogout)} danger />
           )}
@@ -220,7 +243,7 @@ export default function SideDrawer({
   );
 }
 
-function DrawerItem({ icon, label, onClick, href, disabled, danger, collapsed, iconColor }) {
+function DrawerItem({ icon, label, onClick, href, disabled, danger, collapsed, iconColor, pressed }) {
   const cls = `group w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200 ${
     collapsed ? 'justify-center px-1 py-2.5' : 'gap-3 px-3 py-2.5'
   } ${
@@ -245,7 +268,15 @@ function DrawerItem({ icon, label, onClick, href, disabled, danger, collapsed, i
   }
 
   return (
-    <button type="button" className={cls} onClick={onClick} disabled={disabled} title={collapsed ? label : undefined}>
+    <button
+      type="button"
+      className={cls}
+      onClick={onClick}
+      disabled={disabled}
+      title={collapsed ? label : undefined}
+      aria-label={collapsed ? label : undefined}
+      aria-pressed={pressed}
+    >
       {content}
     </button>
   );
