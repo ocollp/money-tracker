@@ -14,7 +14,6 @@ import { computeStatisticsAsOf } from './lib/statsForMonth.js';
 import { loadLocalProfileDisplay } from './lib/localProfileDisplay.js';
 import {
   DEMO_FINANCE_CONFIG,
-  DEMO_USER,
   enterDemo,
   exitDemo,
   isDemoActive,
@@ -89,7 +88,7 @@ export default function App() {
     checkingSession,
     authError,
   } = useGoogleAuth();
-  const [demo, setDemo] = useState(isDemoActive);
+  const [demoOn, setDemoOn] = useState(isDemoActive);
   const [profile, setProfile] = useState(getInitialProfile);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [addMonthOpen, setAddMonthOpen] = useState(false);
@@ -111,6 +110,8 @@ export default function App() {
     onAuthExpiredRef.current?.();
   }, []);
 
+  // The demo is only reachable from the menu once logged in.
+  const demo = demoOn && isLoggedIn && !needsRefresh;
   const passkey = usePasskey({ onLoginSuccess: loginWithPasskeyResult });
   const { settings, backendReady, patchSettings, hasApi, apiUser } = useBackendProfile(
     accessToken,
@@ -266,7 +267,7 @@ export default function App() {
     }
   }, [selectedAssetClasses, displayStats]);
 
-  const effectiveUser = demo ? DEMO_USER : apiUser || user;
+  const effectiveUser = apiUser || user;
 
   const switchProfile = useCallback((id) => {
     setProfile(id);
@@ -278,19 +279,21 @@ export default function App() {
   const openDrawer = useCallback(() => setDrawerOpen(true), []);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   const handleLogout = useCallback(() => {
+    exitDemo();
+    setDemoOn(false);
     googleLogout();
     clearAppJwt();
   }, [googleLogout]);
   const startDemo = useCallback(() => {
     enterDemo();
-    setDemo(true);
+    setDemoOn(true);
+    setDrawerOpen(false);
   }, []);
   const stopDemo = useCallback(() => {
     exitDemo();
-    setDemo(false);
+    setDemoOn(false);
     setDrawerOpen(false);
   }, []);
-  const drawerT = useMemo(() => (demo ? { ...t, logout: t.demoExit } : t), [demo, t]);
   const openAddMonth = useCallback(() => {
     setAddMonthOpen(true);
     setDrawerOpen(false);
@@ -304,7 +307,7 @@ export default function App() {
   const pullRefreshDisabled = !displayStats;
   const pullRefreshLoading = Boolean(loading && !stats);
 
-  if (!demo && (!isLoggedIn || needsRefresh)) {
+  if (!isLoggedIn || needsRefresh) {
     return (
       <Suspense fallback={<DashboardLoadingShell />}>
         <LoginScreen
@@ -312,7 +315,6 @@ export default function App() {
           checkingSession={checkingSession}
           authError={authError}
           passkey={passkey}
-          onDemo={startDemo}
         />
       </Suspense>
     );
@@ -388,7 +390,7 @@ export default function App() {
           effectiveProfile={effectiveProfile}
         />
 
-        {demo ? <DemoBanner t={t} onExit={stopDemo} /> : null}
+        {demo ? <DemoBanner t={t} names={DEMO_FINANCE_CONFIG.profileLabels[PROFILE_PRIMARY_ID]} onExit={stopDemo} /> : null}
 
         <DashboardLoadingShell loadingLabel={t.loadingData} />
 
@@ -401,10 +403,12 @@ export default function App() {
           effectiveProfiles={effectiveProfiles}
           effectiveProfile={effectiveProfile}
           onSwitchProfile={switchProfile}
-          onLogout={demo ? stopDemo : handleLogout}
-          t={drawerT}
+          onLogout={handleLogout}
+          t={t}
           onAddMonth={openAddMonth}
-          passkey={demo ? null : passkey}
+          passkey={passkey}
+          demo={demo}
+          onToggleDemo={demo ? stopDemo : startDemo}
         />
       </div>
     );
@@ -504,7 +508,7 @@ export default function App() {
         effectiveProfile={effectiveProfile}
       />
 
-      {demo ? <DemoBanner t={t} onExit={stopDemo} /> : null}
+      {demo ? <DemoBanner t={t} names={DEMO_FINANCE_CONFIG.profileLabels[PROFILE_PRIMARY_ID]} onExit={stopDemo} /> : null}
 
       {selectedMonthLabel ? (
         <MonthViewBanner
@@ -769,10 +773,12 @@ export default function App() {
         effectiveProfiles={effectiveProfiles}
         effectiveProfile={effectiveProfile}
         onSwitchProfile={switchProfile}
-        onLogout={demo ? stopDemo : handleLogout}
-        t={drawerT}
+        onLogout={handleLogout}
+        t={t}
         onAddMonth={openAddMonth}
-        passkey={demo ? null : passkey}
+        passkey={passkey}
+        demo={demo}
+        onToggleDemo={demo ? stopDemo : startDemo}
       />
     </div>
   );

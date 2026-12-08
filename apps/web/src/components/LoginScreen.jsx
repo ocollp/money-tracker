@@ -49,29 +49,11 @@ function LoginLayout({ title, children }) {
   );
 }
 
-function DemoButton({ onDemo, t }) {
-  if (!onDemo) return null;
-  return (
-    <button
-      type="button"
-      onClick={onDemo}
-      aria-describedby="demo-hint"
-      className="mt-2 w-full text-sm font-medium py-2.5 px-4 rounded-xl text-text-secondary hover:text-text-primary transition-colors duration-200 active:opacity-80"
-    >
-      <span className="underline underline-offset-4">{t.demoButton}</span>
-      <span id="demo-hint" className="block text-[11px] font-normal text-text-secondary/80 mt-0.5">
-        {t.demoHint}
-      </span>
-    </button>
-  );
-}
-
 export default function LoginScreen({
   onLogin,
   checkingSession = false,
   authError = null,
   passkey,
-  onDemo,
 }) {
   const { t } = useI18n();
   const autoTriggered = useRef(false);
@@ -102,7 +84,6 @@ export default function LoginScreen({
           >
             {t.reload}
           </button>
-          <DemoButton onDemo={onDemo} t={t} />
         </div>
       </LoginLayout>
     );
@@ -138,7 +119,6 @@ export default function LoginScreen({
           {t.loginButton}
         </button>
         {passkey?.error ? <p className="text-negative text-xs mt-1">{passkey.error}</p> : null}
-        <DemoButton onDemo={onDemo} t={t} />
       </div>
     </LoginLayout>
   );

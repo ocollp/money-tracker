@@ -1,25 +1,18 @@
 import { PROFILE_PRIMARY_ID, PROFILE_SECONDARY_ID, PROFILE_TERTIARY_ID } from '../config.js';
 
-// Demo mode: the dashboard runs on invented data, with no Google login and no API.
-// Turned on with the «Veure demo» button or a link with ?demo; it lasts for the browser tab.
+// Demo mode: once logged in, «Veure demo» in the menu shows the dashboard with
+// invented data instead of the sheet. It lasts for the browser tab.
 
 const STORAGE_KEY = 'mt_demo';
-const URL_PARAM = 'demo';
 
 export const DEMO_SHEET_ID = 'demo';
-
-export const DEMO_USER = {
-  name: 'Laura i Marc (demo)',
-  email: 'dades inventades',
-  picture: null,
-};
 
 export const DEMO_FINANCE_CONFIG = {
   spreadsheetId: DEMO_SHEET_ID,
   spreadsheetId2: '',
   spreadsheetId3: '',
   profileLabels: {
-    [PROFILE_PRIMARY_ID]: 'Laura i Marc',
+    [PROFILE_PRIMARY_ID]: 'Pin i Pon',
     [PROFILE_SECONDARY_ID]: '',
     [PROFILE_TERTIARY_ID]: '',
   },
@@ -37,16 +30,7 @@ export const DEMO_FINANCE_CONFIG = {
   fixedHousingSheetEntity: 'BBVA',
 };
 
-function hasDemoParam() {
-  try {
-    return new URLSearchParams(window.location.search).has(URL_PARAM);
-  } catch {
-    return false;
-  }
-}
-
 export function isDemoActive() {
-  if (hasDemoParam()) return true;
   try {
     return sessionStorage.getItem(STORAGE_KEY) === '1';
   } catch {
@@ -63,13 +47,6 @@ export function enterDemo() {
 export function exitDemo() {
   try {
     sessionStorage.removeItem(STORAGE_KEY);
-  } catch {}
-  try {
-    const url = new URL(window.location.href);
-    if (url.searchParams.has(URL_PARAM)) {
-      url.searchParams.delete(URL_PARAM);
-      window.history.replaceState(null, '', url.toString());
-    }
   } catch {}
 }
 
