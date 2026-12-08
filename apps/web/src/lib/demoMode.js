@@ -30,6 +30,15 @@ export const DEMO_FINANCE_CONFIG = {
   fixedHousingSheetEntity: 'BBVA',
 };
 
+// Invented car goal for the demo couple, split 65/35 like the real one.
+export const DEMO_CAR = {
+  title: 'Cotxe familiar',
+  price: 24000,
+  owners: ['Gat', 'Gos'],
+  emojisByOwner: { Gat: '🐱', Gos: '🐶' },
+  balances: [11200, 5300],
+};
+
 export function isDemoActive() {
   try {
     return sessionStorage.getItem(STORAGE_KEY) === '1';

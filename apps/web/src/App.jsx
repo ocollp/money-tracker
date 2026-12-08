@@ -40,6 +40,7 @@ import MonthViewBanner from './components/MonthViewBanner';
 import DemoBanner from './components/DemoBanner';
 import MilestonesCard from './components/MilestonesCard';
 import CarGoal from './components/CarGoal';
+import DemoCarGoal from './components/DemoCarGoal.jsx';
 import MortgageCard from './components/MortgageCard';
 import DashboardLoadingShell from './components/DashboardLoadingShell';
 import DashboardHeader from './components/DashboardHeader';
@@ -406,7 +407,7 @@ export default function App() {
           onSwitchProfile={switchProfile}
           onLogout={handleLogout}
           t={t}
-          onAddMonth={HAS_BACKEND && appJwt && stats ? openAddMonth : undefined}
+          onAddMonth={HAS_BACKEND && appJwt && stats && !demo ? openAddMonth : undefined}
           passkey={passkey}
           demo={demo}
           onToggleDemo={demo ? stopDemo : startDemo}
@@ -678,7 +679,7 @@ export default function App() {
                 liquidCurrent={viewStats.current}
                 patrimonyCurrent={patrimonyForMilestones}
                 showWealthGoals={effectiveProfile === PROFILE_PRIMARY_ID}
-                carGoal={demo ? null : <CarGoal profiles={effectiveProfiles} profile={effectiveProfile} months={stats.months} appJwt={appJwt} accessToken={accessToken} />}
+                carGoal={demo ? <DemoCarGoal /> : <CarGoal profiles={effectiveProfiles} profile={effectiveProfile} months={stats.months} appJwt={appJwt} accessToken={accessToken} />}
               />
             </div>
           ) : null}
@@ -776,7 +777,7 @@ export default function App() {
         onSwitchProfile={switchProfile}
         onLogout={handleLogout}
         t={t}
-        onAddMonth={HAS_BACKEND && appJwt && stats ? openAddMonth : undefined}
+        onAddMonth={HAS_BACKEND && appJwt && stats && !demo ? openAddMonth : undefined}
         passkey={passkey}
         demo={demo}
         onToggleDemo={demo ? stopDemo : startDemo}
