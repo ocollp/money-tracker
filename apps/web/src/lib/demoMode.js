@@ -12,12 +12,12 @@ export const DEMO_FINANCE_CONFIG = {
   spreadsheetId2: '',
   spreadsheetId3: '',
   profileLabels: {
-    [PROFILE_PRIMARY_ID]: 'Pin i Pon',
+    [PROFILE_PRIMARY_ID]: 'Gat i Gos',
     [PROFILE_SECONDARY_ID]: '',
     [PROFILE_TERTIARY_ID]: '',
   },
   profileEmojis: {
-    [PROFILE_PRIMARY_ID]: '👩🏽 👨🏻',
+    [PROFILE_PRIMARY_ID]: '🐱 🐶',
     [PROFILE_SECONDARY_ID]: '',
     [PROFILE_TERTIARY_ID]: '',
   },

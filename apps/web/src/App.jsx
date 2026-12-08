@@ -646,7 +646,7 @@ export default function App() {
               value={formatMoney(viewStats.travel.current ?? 0)}
               privacyPct={travelPct}
               trend={travelDelta != null ? travelDelta : 0}
-              icon="👩🏻‍❤️‍👩🏼"
+              icon={demo ? "🐾" : "👩🏻‍❤️‍👩🏼"}
             >
               <SharedFundAccounts accounts={viewStats.travel.accounts} previousAccounts={viewStats.travel.previousAccounts} />
             </KpiCard>
