@@ -1,7 +1,8 @@
 import { PROFILE_PRIMARY_ID, PROFILE_SECONDARY_ID, PROFILE_TERTIARY_ID } from '../config.js';
 
-// Demo mode: once logged in, «Veure demo» in the menu shows the dashboard with
-// invented data instead of the sheet. It lasts for the browser tab.
+// Demo mode: «Veure demo» (menu or login screen) or a `?demo` link shows the
+// dashboard with invented data instead of the sheet, no login needed.
+// It lasts for the browser tab.
 
 const STORAGE_KEY = 'mt_demo';
 
@@ -41,6 +42,7 @@ export const DEMO_CAR = {
 
 export function isDemoActive() {
   try {
+    if (new URLSearchParams(window.location.search).has('demo')) enterDemo();
     return sessionStorage.getItem(STORAGE_KEY) === '1';
   } catch {
     return false;

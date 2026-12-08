@@ -54,6 +54,7 @@ export default function LoginScreen({
   checkingSession = false,
   authError = null,
   passkey,
+  onDemo,
 }) {
   const { t } = useI18n();
   const autoTriggered = useRef(false);
@@ -119,6 +120,15 @@ export default function LoginScreen({
           {t.loginButton}
         </button>
         {passkey?.error ? <p className="text-negative text-xs mt-1">{passkey.error}</p> : null}
+        {onDemo ? (
+          <button
+            type="button"
+            onClick={onDemo}
+            className="text-text-secondary hover:text-text-primary text-xs py-1 transition-colors"
+          >
+            {t.demoEnter}
+          </button>
+        ) : null}
       </div>
     </LoginLayout>
   );

@@ -112,8 +112,8 @@ export default function App() {
     onAuthExpiredRef.current?.();
   }, []);
 
-  // The demo is only reachable from the menu once logged in.
-  const demo = demoOn && isLoggedIn && !needsRefresh;
+  // The demo uses invented local data, so it works with or without a login.
+  const demo = demoOn;
   const passkey = usePasskey({ onLoginSuccess: loginWithPasskeyResult });
   const { settings, backendReady, patchSettings, hasApi, apiUser } = useBackendProfile(
     accessToken,
@@ -294,6 +294,9 @@ export default function App() {
   const stopDemo = useCallback(() => {
     exitDemo();
     setDemoOn(false);
+    if (new URLSearchParams(window.location.search).has('demo')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    }
     setDrawerOpen(false);
   }, []);
   const openAddMonth = useCallback(() => {
@@ -309,7 +312,7 @@ export default function App() {
   const pullRefreshDisabled = !displayStats;
   const pullRefreshLoading = Boolean(loading && !stats);
 
-  if (!isLoggedIn || needsRefresh) {
+  if (!demo && (!isLoggedIn || needsRefresh)) {
     return (
       <Suspense fallback={<DashboardLoadingShell />}>
         <LoginScreen
@@ -317,6 +320,7 @@ export default function App() {
           checkingSession={checkingSession}
           authError={authError}
           passkey={passkey}
+          onDemo={startDemo}
         />
       </Suspense>
     );
