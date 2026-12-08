@@ -23,7 +23,7 @@ export const DEMO_FINANCE_CONFIG = {
   },
   mortgageEndYear: 2053,
   mortgageEndMonth: 6,
-  mortgageMonthlyPayment: 1150,
+  mortgageMonthlyPayment: 620,
   ownershipShare: 0.5,
   assumedUnemployment: 1000,
   fixedHousingSheetValue: null,
@@ -32,11 +32,11 @@ export const DEMO_FINANCE_CONFIG = {
 
 // Invented car goal for the demo couple, split 65/35 like the real one.
 export const DEMO_CAR = {
-  title: 'Cotxe familiar',
-  price: 24000,
+  title: 'Cotxe de segona mà',
+  price: 12000,
   owners: ['Gat', 'Gos'],
   emojisByOwner: { Gat: '🐱', Gos: '🐶' },
-  balances: [11200, 5300],
+  balances: [4800, 1900],
 };
 
 export function isDemoActive() {
@@ -92,36 +92,38 @@ export function buildDemoSheetValues(now = new Date()) {
   const endYear = now.getFullYear();
   const endMonth = now.getMonth(); // previous month, 1-based
 
-  let current = 4200;
-  let savings = 18000;
-  let indexed = 21000;
-  let etf = 8500;
-  let pension = 12500;
-  let crypto = 1200;
-  let home = 315000;
-  let mortgage = -238000;
-  let sharedBills = 1500;
-  let sharedTravel = 1800;
+  // A couple who bring home about 2.000 € a month between the two of them.
+  let current = 2600;
+  let savings = 3800;
+  let indexed = 3200;
+  let pension = 2400;
+  let home = 185000;
+  let mortgage = -152000;
+  let sharedBills = 650;
+  let sharedTravel = 500;
+
+  // Months with a big one-off expense (car repair, dentist, Christmas...).
+  const expenseMonths = new Set(['2023-03', '2023-07', '2023-12', '2024-02', '2024-06', '2024-11', '2024-12',
+    '2025-03', '2025-05', '2025-09', '2025-12', '2026-01', '2026-04', '2026-07', '2026-10']);
 
   let i = 0;
   while (year < endYear || (year === endYear && month <= endMonth)) {
     // A rough patch in the markets in the spring of 2025, so the heatmap shows red months too.
     const rough = year === 2025 && month >= 3 && month <= 4;
-    const marketReturn = rough ? -0.045 + noise(0.01) : 0.007 + noise(0.025);
-    const cryptoReturn = rough ? -0.12 : 0.015 + noise(0.09);
+    const marketReturn = rough ? -0.045 + noise(0.01) : 0.006 + noise(0.02);
+    const key = `${year}-${String(month).padStart(2, '0')}`;
 
     if (i > 0) {
-      current = Math.max(1500, current + noise(900));
-      savings += 650 + noise(250) + savings * 0.0018;
-      indexed = indexed * (1 + marketReturn) + 400;
-      etf = etf * (1 + marketReturn * 1.1) + 200;
-      pension = pension * (1 + marketReturn * 0.8) + 150;
-      crypto = Math.max(300, crypto * (1 + cryptoReturn));
-      home *= 1 + 0.0022 + noise(0.0008);
-      mortgage += 640 + i * 1.5;
-      sharedBills = 1300 + rand() * 600;
+      const expense = expenseMonths.has(key) ? 1500 + rand() * 400 : 0;
+      current = Math.max(200, current + 340 + noise(200) - expense);
+      savings += 15 + noise(20) + savings * 0.0015;
+      indexed = indexed * (1 + marketReturn) + 60;
+      pension = pension * (1 + marketReturn * 0.8) + 30;
+      home *= 1 + 0.0003 + noise(0.0008);
+      mortgage += 190 + i * 0.5;
+      sharedBills = 550 + rand() * 250;
       // Summer trips empty the travel pot; the rest of the year it fills up again.
-      sharedTravel = month === 8 ? 600 + rand() * 400 : sharedTravel + 350 + noise(120);
+      sharedTravel = month === 8 ? 150 + rand() * 150 : sharedTravel + 110 + noise(40);
     }
 
     const date = `1/${String(month).padStart(2, '0')}/${year}`;
@@ -129,9 +131,7 @@ export function buildDemoSheetValues(now = new Date()) {
       [date, 'Cash', 'Cuenta corriente', 'ING', amountCell(current)],
       [date, 'Cash', 'Cuenta flexible', 'Trade Republic', amountCell(savings)],
       [date, 'Invertido', 'Fondo indexado', 'Indexa Capital', amountCell(indexed)],
-      [date, 'Invertido', 'ETF MSCI World', 'MyInvestor', amountCell(etf)],
       [date, 'Invertido', 'Plan de pensiones', 'Indexa Capital', amountCell(pension)],
-      [date, 'Invertido', 'Bitcoin', 'Bit2Me', amountCell(crypto)],
       [date, 'Invertido', 'Vivienda personal', 'BBVA', amountCell(home)],
       [date, 'Invertido', 'Hipoteca', 'BBVA', amountCell(mortgage)],
       [date, 'Cash', 'Cuenta compartida', 'BBVA', amountCell(sharedBills)],

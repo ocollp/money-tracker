@@ -29,14 +29,25 @@ describe('buildDemoSheetValues', () => {
       ownershipShare: 0.5,
       mortgageEndYear: 2053,
       mortgageEndMonth: 6,
-      mortgageMonthlyPayment: 1150,
+      mortgageMonthlyPayment: 620,
     });
     const last = months.at(-1);
-    expect(last.housingValue).toBeGreaterThan(300000);
+    expect(last.housingValue).toBeGreaterThan(150000);
     expect(last.mortgageDebt).toBeLessThan(0);
     expect(last.travelFund).toBeGreaterThan(0);
     expect(stats.hasHousing).toBe(true);
     expect(stats.hasTravel).toBe(true);
     expect(stats.current).toBeGreaterThan(0);
+  });
+
+  it('has no crypto or ETFs and some red months every year', () => {
+    const values = buildDemoSheetValues(new Date(2026, 11, 7));
+    expect(values.some(row => /bitcoin|etf/i.test(row.join(' ')))).toBe(false);
+    const months = sheetValuesToMonths(values);
+    const stats = computeStatistics(months, { profileId: PROFILE_PRIMARY_ID, ownershipShare: 0.5 });
+    for (const year of [2023, 2024, 2025, 2026]) {
+      const red = stats.heatmap.filter(c => c.year === year && c.value < 0).length;
+      expect(red).toBeGreaterThanOrEqual(3);
+    }
   });
 });
