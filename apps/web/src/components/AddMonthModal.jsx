@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useI18n } from '../i18n/I18nContext.jsx';
 import { appendRowsViaBackend } from '../services/sheetsApi.js';
 import { formatMoney } from '../utils/formatters.js';
+import { parseAmount } from '../lib/parseAmount.js';
 
 const MONTH_NAMES = ['', 'Gener', 'Febrer', 'Març', 'Abril', 'Maig', 'Juny',
   'Juliol', 'Agost', 'Setembre', 'Octubre', 'Novembre', 'Desembre'];
@@ -78,7 +79,7 @@ export default function AddMonthModal({
     setRows(prev => prev.map((r, j) => j === i ? { ...r, amount: val } : r));
   };
 
-  const allFilled = rows.every(r => r.amount !== '' && r.entity && r.category);
+  const allFilled = rows.length > 0 && rows.every(r => r.entity && r.category && Number.isFinite(parseAmount(r.amount)));
 
   const handleSave = async () => {
     if (!allFilled) return;
@@ -91,7 +92,7 @@ export default function AddMonthModal({
       type: r.type,
       category: r.category,
       entity: r.entity,
-      amount: parseFloat(String(r.amount).replace(',', '.')),
+      amount: parseAmount(r.amount),
     }));
 
     const housingEntry = lastMonth?.entries?.find(e => e.category === 'Vivienda personal');
@@ -120,8 +121,8 @@ export default function AddMonthModal({
   };
 
   const total = rows.reduce((s, r) => {
-    const v = parseFloat(String(r.amount).replace(',', '.'));
-    return s + (isNaN(v) ? 0 : v);
+    const v = parseAmount(r.amount);
+    return s + (Number.isFinite(v) ? v : 0);
   }, 0);
 
   return (
@@ -152,9 +153,9 @@ export default function AddMonthModal({
             <div key={i} className="flex items-center gap-2 group">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs text-text-secondary truncate">{r.entity}</span>
-                  <span className="text-[10px] text-text-secondary/50 truncate">{r.category}</span>
-                  <span className="text-[10px] text-text-secondary/40">{r.type}</span>
+                  <span className="text-sm text-text-primary truncate">{r.entity}</span>
+                  <span className="text-xs text-text-secondary truncate">{r.category}</span>
+                  <span className="text-xs text-text-secondary/60">{r.type}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <input
@@ -163,17 +164,18 @@ export default function AddMonthModal({
                     value={r.amount}
                     onChange={e => updateAmount(i, e.target.value)}
                     placeholder={String(r.prevAmount)}
-                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary/30 focus:outline-none focus:border-white/[0.15] transition-colors tabular-nums"
+                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg px-3 py-2.5 text-base text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-white/[0.15] transition-colors tabular-nums"
                   />
-                  {r.prevAmount !== 0 && r.amount !== '' && (
-                    <span className={`text-[10px] shrink-0 tabular-nums ${
-                      parseFloat(String(r.amount).replace(',', '.')) > r.prevAmount ? 'text-positive' :
-                      parseFloat(String(r.amount).replace(',', '.')) < r.prevAmount ? 'text-negative' : 'text-text-secondary/40'
-                    }`}>
-                      {parseFloat(String(r.amount).replace(',', '.')) > r.prevAmount ? '+' : ''}
-                      {formatMoney(parseFloat(String(r.amount).replace(',', '.')) - r.prevAmount)}
-                    </span>
-                  )}
+                  {(() => {
+                    const value = parseAmount(r.amount);
+                    if (!Number.isFinite(value) || value === r.prevAmount) return null;
+                    const diff = value - r.prevAmount;
+                    return (
+                      <span className={`text-xs shrink-0 tabular-nums ${diff > 0 ? 'text-positive' : 'text-negative'}`}>
+                        {diff > 0 ? '+' : ''}{formatMoney(diff)}
+                      </span>
+                    );
+                  })()}
                 </div>
               </div>
             </div>
