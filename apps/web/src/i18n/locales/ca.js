@@ -59,6 +59,7 @@ export const t = {
   month: "mes",
   kpiCurrentMonth: "Mes actual",
   kpiMoneyAndInvestments: "Diners i inversions",
+  kpiAvailableCash: "Diners disponibles",
   kpiTotalWealth: "Patrimoni total",
   kpiVsPrevMonth: (pct) => `${pct} respecte al mes anterior`,
   kpiPatrimonyBreakdown: ({ liquid, travel, housing }) => {
