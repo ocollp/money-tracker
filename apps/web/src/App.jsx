@@ -47,6 +47,7 @@ import DashboardHeader from './components/DashboardHeader';
 import MobilePullRefresh from './components/MobilePullRefresh';
 import { useI18n } from './i18n/I18nContext.jsx';
 import { ASSET_CLASS_LABELS } from './utils/assetClassBuckets.js';
+import { availableCash } from './lib/availableCash.js';
 
 const LoginScreen = lazy(() => import('./components/LoginScreen'));
 const NoSheetAccessScreen = lazy(() => import('./components/NoSheetAccessScreen'));
@@ -431,8 +432,9 @@ export default function App() {
   const kpiCount = isCategoryGroupedProfile
     ? 4
     : (profileFeatures.showCurrentMonthKpi ? 1 : 0) +
-      1 +
+      2 +
       (viewStats.hasHousing && profileFeatures.showPatrimonyKpi ? 1 : 0);
+  const cash = availableCash(viewStats.assetClassEvolution);
   const kpiGridCols =
     kpiCount >= 4
       ? 'grid-cols-2 lg:grid-cols-4'
@@ -640,6 +642,17 @@ export default function App() {
                     viewStats.patrimonyKpiChangeVsPrev != null ? viewStats.patrimonyKpiChangeVsPrev : 0
                   }
                   icon="💸"
+                />
+              )}
+              {cash && (
+                <KpiCard
+                  className={kpiCount % 2 === 1 ? 'col-span-2' : ''}
+                  title={t.kpiAvailableCash}
+                  value={formatMoney(cash.current)}
+                  privacyPct={cash.pct}
+                  subtitle={cash.change != null ? t.kpiVsPrevMonth(formatChangeAbs(cash.change)) : null}
+                  trend={cash.change ?? 0}
+                  icon="💶"
                 />
               )}
             </>
