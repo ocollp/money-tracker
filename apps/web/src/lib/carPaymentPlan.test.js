@@ -35,4 +35,13 @@ describe('car payment plan', () => {
     expect(carPaymentPlan(0, 0.65, '2027-06', '2026-11', now)).toBeNull();
     expect(carPaymentPlan(0, 0.65, '2026-10', '2027-06', now)[0].monthly).toBeNull();
   });
+  it('leaves the balance whole for the final payment once the first is paid', () => {
+    const paid = carPaymentPlan(10000, 0.65, '2026-11', '2027-06', now, { firstPaid: true });
+    expect(paid.map(p => p.reserved)).toEqual([7800, 9100]);
+    expect(paid[1].missing).toBe(0);
+    const short = carPaymentPlan(5000, 0.35, '2026-11', '2027-06', now, { firstPaid: true });
+    expect(short[1].reserved).toBe(4900);
+    const low = carPaymentPlan(3000, 0.65, '2026-11', '2027-06', now, { firstPaid: true });
+    expect(low[1]).toMatchObject({ reserved: 3000, missing: 6100, months: 8, monthly: 763 });
+  });
 });

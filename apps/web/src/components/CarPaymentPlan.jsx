@@ -3,15 +3,17 @@ import { formatMoney } from '../utils/formatters.js';
 import { carPaymentPlan, CAR_PAYMENTS } from '../lib/carPaymentPlan.js';
 
 
-// Both payments for one person, shown inside that person's box.
+// Pending payments for one person, shown inside that person's box.
 export default function CarPaymentPlan({ person }) {
   const { hideMoney } = usePrivacy();
   const money = value => value == null ? '—' : hideMoney ? '••••' : formatMoney(value);
-  const plan = carPaymentPlan(person.balance, person.share, CAR_PAYMENTS[0].date, CAR_PAYMENTS[1].date);
+  const plan = carPaymentPlan(person.balance, person.share, CAR_PAYMENTS[0].date, CAR_PAYMENTS[1].date, undefined,
+    { firstPaid: CAR_PAYMENTS[0].paid });
   if (!plan) return null;
   return (
     <section className="border-t border-white/[0.06] pt-3 space-y-3" aria-label={`Pagaments de ${person.owner}`}>
       {CAR_PAYMENTS.map((info, index) => {
+        if (info.paid) return null;
         const payment = plan[index];
         const covered = payment.missing === 0;
         return (

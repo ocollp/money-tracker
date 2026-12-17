@@ -1,5 +1,5 @@
 export const CAR_PAYMENTS = [
-  { title: 'Primer pagament', date: '2026-12', label: 'Desembre', total: 12000 },
+  { title: 'Primer pagament', date: '2026-12', label: 'Desembre', total: 12000, paid: true },
   { title: 'Liquidació', date: '2027-03', label: 'Març', total: 14000 },
 ];
 
@@ -9,7 +9,7 @@ const monthIndex = key => {
   return year * 12 + month - 1;
 };
 
-export function carPaymentPlan(balance, share, firstDate, finalDate, now = new Date()) {
+export function carPaymentPlan(balance, share, firstDate, finalDate, now = new Date(), { firstPaid = false } = {}) {
   const start = now.getFullYear() * 12 + now.getMonth();
   const first = monthIndex(firstDate);
   const final = monthIndex(finalDate);
@@ -17,8 +17,10 @@ export function carPaymentPlan(balance, share, firstDate, finalDate, now = new D
   const available = balance == null ? null : Math.max(0, balance);
   const firstAmount = 12000 * share;
   const finalAmount = 14000 * share;
-  const firstReserved = available == null ? null : Math.min(available, firstAmount);
-  const finalReserved = available == null ? null : Math.min(Math.max(0, available - firstAmount), finalAmount);
+  // A paid first payment is already settled, so it takes nothing from the balance.
+  const firstReserved = available == null ? null : firstPaid ? firstAmount : Math.min(available, firstAmount);
+  const finalReserved = available == null ? null
+    : Math.min(Math.max(0, firstPaid ? available : available - firstAmount), finalAmount);
   // Once the first payment is reserved, saving for the final payment can start now.
   const finalStart = firstReserved === firstAmount ? start : Math.max(first, start);
   return [
