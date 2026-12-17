@@ -3,6 +3,7 @@ import CarGoalView from './CarGoalView.jsx';
 import { fetchSheetData, fetchSheetDataViaBackend } from '../services/sheetsApi.js';
 import { sheetValuesToMonths } from '../lib/sheetMonths.js';
 import { carGoal, carSavingsBalance } from '../lib/carGoal.js';
+import { CAR_PAID_TOTAL } from '../lib/carPaymentPlan.js';
 import { API_URL, HAS_BACKEND, PROFILE_PRIMARY_ID, PROFILE_SECONDARY_ID, PROFILE_EMOJIS } from '../config.js';
 
 export default function CarGoal({ profiles, profile, months, appJwt, accessToken }) {
@@ -29,7 +30,7 @@ export default function CarGoal({ profiles, profile, months, appJwt, accessToken
     ? other.balance ?? null
     : null;
   const price = 26000;
-  const result = profile === PROFILE_PRIMARY_ID ? carGoal(price, own, peer) : carGoal(price, peer, own);
+  const result = profile === PROFILE_PRIMARY_ID ? carGoal(price, own, peer, undefined, CAR_PAID_TOTAL) : carGoal(price, peer, own, undefined, CAR_PAID_TOTAL);
   const orderedPeople = profile === PROFILE_PRIMARY_ID ? result.people : [...result.people].reverse();
   const ownOwner = profile === PROFILE_PRIMARY_ID ? 'Olga' : 'Andrea';
   const emojisByOwner = {

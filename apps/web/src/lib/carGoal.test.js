@@ -37,6 +37,11 @@ describe('car goal', () => {
     expect(result.people.map(p => p.payment)).toEqual([16250, 8750]);
     expect(result.missing).toBe(7000);
   });
+  it('subtracts payments already made from what each person needs', () => {
+    const { people } = carGoal(26000, 5000, 1000, undefined, 12000);
+    expect(people.map(p => p.payment)).toEqual([9100, 4900]);
+  });
+
   it('does not use one person’s surplus to cover the other', () => {
     const result = carGoal(20000, 20000, 6000);
     expect(result.missing).toBe(1000);

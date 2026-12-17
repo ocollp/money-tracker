@@ -3,6 +3,8 @@ export const CAR_PAYMENTS = [
   { title: 'Liquidació', date: '2027-03', label: 'Març', total: 14000 },
 ];
 
+export const CAR_PAID_TOTAL = CAR_PAYMENTS.filter(p => p.paid).reduce((sum, p) => sum + p.total, 0);
+
 const monthIndex = key => {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(key || '')) return null;
   const [year, month] = key.split('-').map(Number);

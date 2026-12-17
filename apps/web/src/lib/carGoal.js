@@ -13,10 +13,10 @@ export function carSavingsBalance(month, share) {
   return personal + ownSharedFundInPatrimony(month, share);
 }
 
-export function carGoal(price, olga, andrea, owners = ['Olga', 'Andrea']) {
+export function carGoal(price, olga, andrea, owners = ['Olga', 'Andrea'], paid = 0) {
   const shares = [0.65, 0.35];
   const people = [olga, andrea].map((balance, i) => {
-    const payment = Math.round(price * shares[i] * 100) / 100;
+    const payment = Math.round((price - paid) * shares[i] * 100) / 100;
     return { owner: owners[i], share: shares[i], payment, balance, missing: balance == null ? null : Math.max(0, payment - balance),
       remaining: balance == null ? null : Math.max(0, balance - payment) };
   });
