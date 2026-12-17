@@ -653,7 +653,7 @@ export default function App() {
                   privacyPct={cash.pct}
                   subtitle={cash.change != null ? t.kpiVsPrevMonth(formatChangeAbs(cash.change)) : null}
                   trend={cash.change ?? 0}
-                  icon="💶"
+                  icon="🛟"
                 />
               )}
             </>
