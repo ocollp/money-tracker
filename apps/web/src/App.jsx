@@ -622,7 +622,7 @@ export default function App() {
                     : null
                 }
                 trend={liquidDelta != null ? liquidDelta : 0}
-                icon="💰"
+                icon="📈"
               />
               {viewStats.hasHousing && profileFeatures.showPatrimonyKpi && (
                 <KpiCard
@@ -642,7 +642,7 @@ export default function App() {
                   trend={
                     viewStats.patrimonyKpiChangeVsPrev != null ? viewStats.patrimonyKpiChangeVsPrev : 0
                   }
-                  icon="💸"
+                  icon="🏠"
                 />
               )}
               {cash && (
