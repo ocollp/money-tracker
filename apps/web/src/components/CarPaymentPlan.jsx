@@ -2,35 +2,21 @@ import { usePrivacy } from '../context/PrivacyContext.jsx';
 import { formatMoney } from '../utils/formatters.js';
 import { carPaymentPlan, CAR_PAYMENTS } from '../lib/carPaymentPlan.js';
 
-
-// Pending payments for one person, shown inside that person's box.
+// What is still missing for the car and the monthly saving; nothing when it is covered.
 export default function CarPaymentPlan({ person }) {
   const { hideMoney } = usePrivacy();
   const money = value => value == null ? '—' : hideMoney ? '••••' : formatMoney(value);
   const plan = carPaymentPlan(person.balance, person.share, CAR_PAYMENTS[0].date, CAR_PAYMENTS[1].date, undefined,
     { firstPaid: CAR_PAYMENTS[0].paid });
   if (!plan) return null;
+  // The last pending payment sets the deadline; what is missing is what this person still needs.
+  const next = plan[CAR_PAYMENTS.findLastIndex(info => !info.paid)];
+  if (!next || person.missing == null || person.missing <= 0) return null;
+  const monthly = next.months === 0 ? null : Math.ceil(person.missing / next.months);
   return (
-    <section className="border-t border-white/[0.06] pt-3 space-y-3" aria-label={`Pagaments de ${person.owner}`}>
-      {CAR_PAYMENTS.map((info, index) => {
-        if (info.paid) return null;
-        const payment = plan[index];
-        const covered = payment.missing === 0;
-        return (
-          <div key={info.date} className="space-y-1.5">
-            <p className="flex items-baseline justify-between gap-2">
-              <span className="min-w-0 truncate">{info.title}</span>
-              <span className="shrink-0 font-semibold tabular-nums text-text-primary">{money(payment.amount)}</span>
-            </p>
-            {!covered && payment.missing != null && (
-              <p className="flex justify-between gap-2 text-text-secondary">
-                <span>Falten <span className="font-semibold tabular-nums text-text-primary">{money(payment.missing)}</span></span>
-                <span className="tabular-nums text-right">{payment.monthly == null ? 'Pendent ara' : `${money(payment.monthly)} / mes`}</span>
-              </p>
-            )}
-          </div>
-        );
-      })}
-    </section>
+    <p className="flex justify-between gap-2 text-text-secondary" aria-label={`Pagaments de ${person.owner}`}>
+      <span>Falten <span className="font-semibold tabular-nums text-text-primary">{money(person.missing)}</span></span>
+      <span className="tabular-nums text-right">{monthly == null ? 'Pendent ara' : `${money(monthly)} / mes`}</span>
+    </p>
   );
 }
