@@ -102,7 +102,7 @@ export default function TradesCharts({ trades }) {
             <p className="text-xs text-text-secondary">Suma de tots els resultats fins a cada {period === 'week' ? 'setmana' : 'mes'}</p>
           </div>
           {last && !hideMoney ? (
-            <span className={`text-lg font-semibold tabular-nums ${toneOf(last.cumulative)}`}>{formatEur(last.cumulative, { sign: true })}</span>
+            <span className={`text-base sm:text-lg font-semibold tabular-nums ${toneOf(last.cumulative)}`}>{formatEur(last.cumulative, { sign: true, whole: true })}</span>
           ) : null}
         </div>
         <div className="h-64">
