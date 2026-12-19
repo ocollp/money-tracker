@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { tradesSummary } from '../../lib/trades.js';
 import { downloadTradesExcel } from '../../lib/tradesExcel.js';
 import { usePrivacy } from '../../context/PrivacyContext.jsx';
+import tradeRepublicLogo from '../../assets/logos/trade-republic.png';
 import TradesCharts from './TradesCharts.jsx';
 import TradesHistory from './TradesHistory.jsx';
 import { formatEur, formatPctSigned, toneOf } from './tradeFormat.js';
@@ -47,7 +48,7 @@ export default function TradesPage({ tradesState, onBack, onAddTrade }) {
       </button>
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">📊 Trading</h2>
+          <h2 className="flex items-center gap-2.5 text-xl sm:text-2xl font-bold tracking-tight"><img src={tradeRepublicLogo} alt="" className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg" />Trading</h2>
           <p className="text-sm text-text-secondary">Operacions tancades i el que has guanyat amb cada una.</p>
         </div>
         <div className="grid grid-cols-2 sm:flex gap-2">
