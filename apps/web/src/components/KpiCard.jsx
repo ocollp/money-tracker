@@ -11,7 +11,6 @@ function KpiCard({
   icon,
   iconLabel,
   headerRight,
-  headerAction,
   tooltip,
   className = '',
   highlight = false,
@@ -35,7 +34,6 @@ function KpiCard({
   const displayHeaderRight = hideMoney ? null : headerRight;
   const displayIconLabel = hideMoney ? null : iconLabel;
   const interactive = typeof onClick === 'function';
-  const iconEl = icon ? <span className={typeof icon === 'string' ? 'text-lg sm:text-2xl shrink-0' : 'flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-text-secondary'}>{icon}</span> : null;
 
   return (
     <div
@@ -71,7 +69,7 @@ function KpiCard({
             </button>
           )}
         </div>
-        {headerAction ? <div className="flex shrink-0 items-center gap-2">{headerAction}{iconEl}</div> : iconEl}
+        {icon ? <span className={typeof icon === 'string' ? 'text-lg sm:text-2xl shrink-0' : 'flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-text-secondary'}>{icon}</span> : null}
       </div>
       <div className="flex items-start justify-between gap-3 min-w-0">
         <div

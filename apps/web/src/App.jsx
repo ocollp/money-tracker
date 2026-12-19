@@ -292,9 +292,27 @@ export default function App() {
   const tradingMonth = useMemo(() => monthlyTradingResult(tradesState.trades), [tradesState.trades]);
   const tradeRecentAssets = useMemo(() => recentAssets(tradesState.trades), [tradesState.trades]);
   const activeSection = tradesEnabled ? section : 'finances';
-  const openSection = useCallback((id) => {
-    setSection(id);
+  // The trading view gets its own history entry: the phone's back gesture/button returns to Finances personals.
+  const openTrades = useCallback(() => {
+    window.history.pushState({ ...(window.history.state || {}), mtSection: 'trades' }, '');
+    setSection('trades');
     window.scrollTo({ top: 0 });
+  }, []);
+  const closeTrades = useCallback(() => {
+    if (window.history.state?.mtSection === 'trades') {
+      window.history.back();
+      return;
+    }
+    setSection('finances');
+    window.scrollTo({ top: 0 });
+  }, []);
+  useEffect(() => {
+    const onPop = (e) => {
+      setSection(e.state?.mtSection === 'trades' ? 'trades' : 'finances');
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
   const openTradeForm = useCallback(() => setTradeFormOpen(true), []);
   const closeTradeForm = useCallback(() => setTradeFormOpen(false), []);
@@ -571,7 +589,7 @@ export default function App() {
       {activeSection === 'trades' ? (
         <main className="mx-auto px-3 sm:px-6 lg:px-10 py-4 sm:py-6 flex-1 w-full">
           <Suspense fallback={<div className="glass-card h-40 skeleton-shimmer" />}>
-            <TradesPage tradesState={tradesState} onBack={() => openSection('finances')} onAddTrade={openTradeForm} />
+            <TradesPage tradesState={tradesState} onBack={closeTrades} onAddTrade={openTradeForm} />
           </Suspense>
         </main>
       ) : (
@@ -691,20 +709,22 @@ export default function App() {
                   }
                   trend={tradingMonth.change}
                   detail={t.kpiTradingCount(tradingMonth.count)}
-                  icon={<img src={tradeRepublicLogo} alt="" className="h-full w-full rounded-lg" />}
-                  onClick={() => openSection('trades')}
-                  headerAction={
+                  icon={
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); openTradeForm(); }}
                       onKeyDown={(e) => e.stopPropagation()}
                       aria-label={t.kpiTradingAdd}
                       title={t.kpiTradingAdd}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/90 text-slate-950 hover:bg-brand active:scale-[0.95] transition"
+                      className="relative h-full w-full rounded-lg active:scale-[0.92] transition"
                     >
-                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5} strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
+                      <img src={tradeRepublicLogo} alt="" className="h-full w-full rounded-lg" />
+                      <span aria-hidden className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-slate-950 ring-2 ring-[#0b1018]">
+                        <svg className="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={4} strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                      </span>
                     </button>
                   }
+                  onClick={openTrades}
                 />
               )}
               {cash && (
