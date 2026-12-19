@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pnlOf, pctOf, groupByPeriod, tradesSummary, resultByAsset, periodKey } from './trades.js';
+import { pnlOf, pctOf, groupByPeriod, tradesSummary, resultByAsset, periodKey, monthlyTradingResult, recentAssets } from './trades.js';
 
 const t = (closeDate, asset, invested, received) => ({ id: closeDate + asset, closeDate, asset, type: 'Long', invested, received });
 
@@ -35,5 +35,16 @@ describe('trades', () => {
   it('merges assets case-insensitively', () => {
     const r = resultByAsset([t('2026-01-01', 'Amazon', 100, 110), t('2026-01-02', 'amazon', 100, 120), t('2026-01-03', 'Tesla', 100, 50)]);
     expect(r).toEqual([{ asset: 'Amazon', pnl: 30, count: 2 }, { asset: 'Tesla', pnl: -50, count: 1 }]);
+  });
+
+  it('compares this month with the previous one', () => {
+    const now = new Date('2026-01-17T12:00:00');
+    const r = monthlyTradingResult([t('2026-01-05', 'A', 200, 230), t('2025-12-20', 'B', 100, 110), t('2025-11-02', 'C', 100, 50)], now);
+    expect(r).toEqual({ thisMonth: 30, prevMonth: 10, change: 20, pct: 15, count: 1 });
+  });
+
+  it('lists recent assets once, newest first', () => {
+    const r = recentAssets([t('2026-01-01', 'Tesla', 1, 1), t('2026-01-05', 'amazon', 1, 1), t('2026-01-03', 'Amazon', 1, 1)]);
+    expect(r).toEqual(['amazon', 'Tesla']);
   });
 });

@@ -19,7 +19,7 @@ export function sanitizeTrade(input) {
   const received = Number(input.received);
   const notes = String(input.notes ?? '').trim().slice(0, 300);
   const id = String(input.id ?? '').trim().slice(0, 40);
-  if (!ISO_DATE.test(closeDate) || !asset || !type || !id) return null;
+  if (!ISO_DATE.test(closeDate) || !asset || !id) return null;
   if (!Number.isFinite(invested) || invested <= 0 || !Number.isFinite(received) || received < 0) return null;
   return { closeDate, asset, type, invested: round2(invested), received: round2(received), notes, id };
 }
@@ -66,7 +66,7 @@ export function rowsToTrades(values) {
       row: i + 1,
       closeDate,
       asset: String(row[1]),
-      type: String(row[2] || 'Altres'),
+      type: String(row[2] || ''),
       invested,
       received,
       notes: row[7] ? String(row[7]) : '',

@@ -50,11 +50,14 @@ import MobilePullRefresh from './components/MobilePullRefresh';
 import { useI18n } from './i18n/I18nContext.jsx';
 import { ASSET_CLASS_LABELS } from './utils/assetClassBuckets.js';
 import { availableCash } from './lib/availableCash.js';
+import { useTrades } from './hooks/useTrades.js';
+import { monthlyTradingResult, recentAssets } from './lib/trades.js';
 
 const LoginScreen = lazy(() => import('./components/LoginScreen'));
 const NoSheetAccessScreen = lazy(() => import('./components/NoSheetAccessScreen'));
 const AddMonthModal = lazy(() => import('./components/AddMonthModal'));
 const TradesPage = lazy(() => import('./components/trades/TradesPage.jsx'));
+const TradeFormModal = lazy(() => import('./components/trades/TradeFormModal.jsx'));
 
 const PROFILE_KEY = 'mt_profile';
 
@@ -99,6 +102,7 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [addMonthOpen, setAddMonthOpen] = useState(false);
   const [section, setSection] = useState('finances');
+  const [tradeFormOpen, setTradeFormOpen] = useState(false);
   const [selectedAssetClasses, setSelectedAssetClasses] = useState([]);
   const [selectedMonthKey, setSelectedMonthKey] = useState(null);
   const handleDistributionEntitySelect = useCallback((name) => {
@@ -276,14 +280,23 @@ export default function App() {
 
   const effectiveUser = apiUser || user;
 
-  // Trades is personal to the primary profile (Olga) and lives in its own, separate spreadsheet.
-  const tradesEnabled = demo || (HAS_BACKEND && effectiveProfile === PROFILE_PRIMARY_ID);
+  // Trading is personal to the primary profile (Olga) and lives in its own, separate spreadsheet.
+  const tradesEnabled = demo || (HAS_BACKEND && effectiveProfile === PROFILE_PRIMARY_ID && Boolean(TRADES_SPREADSHEET_ID));
+  const tradesState = useTrades({
+    demo,
+    appJwt,
+    apiUrl: API_URL,
+    spreadsheetId: tradesEnabled && !demo ? TRADES_SPREADSHEET_ID : '',
+  });
+  const tradingMonth = useMemo(() => monthlyTradingResult(tradesState.trades), [tradesState.trades]);
+  const tradeRecentAssets = useMemo(() => recentAssets(tradesState.trades), [tradesState.trades]);
   const activeSection = tradesEnabled ? section : 'finances';
-  const selectSection = useCallback((id) => {
+  const openSection = useCallback((id) => {
     setSection(id);
-    setDrawerOpen(false);
     window.scrollTo({ top: 0 });
   }, []);
+  const openTradeForm = useCallback(() => setTradeFormOpen(true), []);
+  const closeTradeForm = useCallback(() => setTradeFormOpen(false), []);
 
   const switchProfile = useCallback((id) => {
     setProfile(id);
@@ -557,7 +570,7 @@ export default function App() {
       {activeSection === 'trades' ? (
         <main className="mx-auto px-3 sm:px-6 lg:px-10 py-4 sm:py-6 flex-1 w-full">
           <Suspense fallback={<div className="glass-card h-40 skeleton-shimmer" />}>
-            <TradesPage demo={demo} appJwt={appJwt} apiUrl={API_URL} spreadsheetId={TRADES_SPREADSHEET_ID} />
+            <TradesPage tradesState={tradesState} onBack={() => openSection('finances')} onAddTrade={openTradeForm} />
           </Suspense>
         </main>
       ) : (
@@ -666,7 +679,7 @@ export default function App() {
               )}
               {cash && (
                 <KpiCard
-                  className={kpiCount % 2 === 1 ? 'col-span-2' : ''}
+                  className={kpiCount % 2 === 1 && !tradesEnabled ? 'col-span-2' : ''}
                   title={t.kpiAvailableCash}
                   value={formatMoney(cash.current)}
                   privacyPct={cash.pct}
@@ -674,6 +687,32 @@ export default function App() {
                   trend={cash.change ?? 0}
                   icon="💶"
                 />
+              )}
+              {tradesEnabled && (
+                <KpiCard
+                  className={(kpiCount + (cash ? 0 : -1)) % 2 === 0 ? 'col-span-2' : ''}
+                  title={t.kpiTrading}
+                  value={formatChange(tradingMonth.thisMonth)}
+                  privacyPct={tradingMonth.pct}
+                  subtitle={
+                    tradesState.loading
+                      ? t.loading
+                      : t.kpiVsPrevMonth(formatChangeAbs(tradingMonth.change))
+                  }
+                  trend={tradingMonth.change}
+                  detail={t.kpiTradingCount(tradingMonth.count)}
+                  icon="📊"
+                  onClick={() => openSection('trades')}
+                >
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); openTradeForm(); }}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    className="mt-2 sm:mt-3 inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-text-primary hover:bg-white/[0.12] active:scale-[0.97] transition"
+                  >
+                    <span aria-hidden className="text-sm leading-none">+</span>{t.kpiTradingAdd}
+                  </button>
+                </KpiCard>
               )}
             </>
           )}
@@ -790,6 +829,12 @@ export default function App() {
         <p className="sm:hidden text-text-secondary/80">{t.pullDownHint}</p>
       </footer>
 
+      {tradeFormOpen && tradesEnabled && (
+        <Suspense fallback={null}>
+          <TradeFormModal recentAssets={tradeRecentAssets} onSave={tradesState.add} onClose={closeTradeForm} />
+        </Suspense>
+      )}
+
       {addMonthOpen && stats && !demo && (
         <Suspense fallback={null}>
           <AddMonthModal
@@ -820,8 +865,6 @@ export default function App() {
         passkey={passkey}
         demo={demo}
         onToggleDemo={demo ? stopDemo : startDemo}
-        activeSection={tradesEnabled ? activeSection : undefined}
-        onSelectSection={tradesEnabled ? selectSection : undefined}
       />
     </div>
   );

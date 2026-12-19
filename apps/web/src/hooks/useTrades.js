@@ -4,7 +4,7 @@ import { buildDemoTrades, sortTradesNewestFirst } from '../lib/trades.js';
 
 /**
  * Loads and edits closed trades. Real mode reads/writes the separate trades Google Sheet via the API;
- * demo mode keeps invented trades in memory only.
+ * demo mode keeps invented trades in memory only. Without a sheet id (and outside demo) it stays empty.
  */
 export function useTrades({ demo, appJwt, apiUrl, spreadsheetId }) {
   const [trades, setTrades] = useState(() => (demo ? buildDemoTrades() : []));

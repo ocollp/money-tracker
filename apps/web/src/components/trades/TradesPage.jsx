@@ -1,9 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useTrades } from '../../hooks/useTrades.js';
 import { tradesSummary } from '../../lib/trades.js';
 import { downloadTradesExcel } from '../../lib/tradesExcel.js';
 import { usePrivacy } from '../../context/PrivacyContext.jsx';
-import TradeFormModal from './TradeFormModal.jsx';
 import TradesCharts from './TradesCharts.jsx';
 import TradesHistory from './TradesHistory.jsx';
 import { formatEur, formatPctSigned, toneOf } from './tradeFormat.js';
@@ -22,13 +20,14 @@ const ICON = 'w-5 h-5 shrink-0';
 const PlusIcon = () => <svg className={ICON} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>;
 const DownloadIcon = () => <svg className={ICON} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" /></svg>;
 
-export default function TradesPage({ demo, appJwt, apiUrl, spreadsheetId }) {
+const BackIcon = () => <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>;
+
+/** Full trading view, opened from the Trading card on the dashboard. Data comes from App (useTrades). */
+export default function TradesPage({ tradesState, onBack, onAddTrade }) {
   const { hideMoney } = usePrivacy();
-  const { trades, loading, error, reload, add, remove } = useTrades({ demo, appJwt, apiUrl, spreadsheetId });
-  const [formOpen, setFormOpen] = useState(false);
+  const { trades, loading, error, reload, remove } = tradesState;
   const [exporting, setExporting] = useState(false);
   const summary = useMemo(() => tradesSummary(trades), [trades]);
-  const knownAssets = useMemo(() => [...new Set(trades.map((t) => t.asset))].sort(), [trades]);
 
   const exportExcel = useCallback(async () => {
     setExporting(true);
@@ -41,28 +40,18 @@ export default function TradesPage({ demo, appJwt, apiUrl, spreadsheetId }) {
 
   const btn = 'glass-btn flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-text-primary active:scale-[0.97] disabled:opacity-40';
 
-  if (!demo && !spreadsheetId) {
-    return (
-      <div className="glass-card p-6 max-w-lg space-y-3">
-        <h2 className="text-lg font-semibold">Connecta el full de Trades</h2>
-        <p className="text-sm text-text-secondary">
-          Crea un Google Sheet buit (només per als trades, separat del de finances) i posa el seu ID a
-          <code className="mx-1 rounded bg-white/10 px-1.5 py-0.5 text-xs">VITE_TRADES_SPREADSHEET_ID</code>
-          al fitxer <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs">.env</code>.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-4 sm:space-y-6">
+      <button type="button" onClick={onBack} className="-ml-1 inline-flex items-center gap-1 rounded-lg px-1 py-1 text-sm text-text-secondary hover:text-text-primary">
+        <BackIcon />Finances personals
+      </button>
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Trades</h2>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">📊 Trading</h2>
           <p className="text-sm text-text-secondary">Operacions tancades i el que has guanyat amb cada una.</p>
         </div>
         <div className="grid grid-cols-2 sm:flex gap-2">
-          <button type="button" onClick={() => setFormOpen(true)} className={`${btn} !bg-brand/90 hover:!bg-brand !text-slate-950 !border-transparent font-semibold`}>
+          <button type="button" onClick={onAddTrade} className={`${btn} !bg-brand/90 hover:!bg-brand !text-slate-950 !border-transparent font-semibold`}>
             <PlusIcon /><span>Nova operació</span>
           </button>
           <button type="button" onClick={exportExcel} disabled={!trades.length || exporting} className={btn}>
@@ -104,8 +93,6 @@ export default function TradesPage({ demo, appJwt, apiUrl, spreadsheetId }) {
           <TradesHistory trades={trades} onDelete={remove} />
         </>
       )}
-
-      {formOpen ? <TradeFormModal knownAssets={knownAssets} onSave={add} onClose={() => setFormOpen(false)} /> : null}
     </div>
   );
 }
