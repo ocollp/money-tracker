@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { newTradeId, pnlOf, pctOf, toIsoDate, parseAmount, investedFromSale } from '../../lib/trades.js';
 import { formatEur, formatPctSigned, toneOf } from './tradeFormat.js';
 
-const TRADE_SIDES = ['Long', 'Short'];
+const TRADE_SIDES = ['Acció', 'Long', 'Short'];
 
 export default function TradeFormModal({ recentAssets, onSave, onClose }) {
   const [asset, setAsset] = useState('');
-  const [type, setType] = useState('Long');
+  const [type, setType] = useState('Acció');
   const [closeDate, setCloseDate] = useState(() => toIsoDate(new Date()));
   const [received, setReceived] = useState('');
   const [profit, setProfit] = useState('');
