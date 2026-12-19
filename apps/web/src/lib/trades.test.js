@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pnlOf, pctOf, groupByPeriod, tradesSummary, resultByAsset, periodKey, monthlyTradingResult, recentAssets } from './trades.js';
+import { pnlOf, pctOf, groupByPeriod, tradesSummary, resultByAsset, periodKey, monthlyTradingResult, recentAssets, parseAmount, investedFromSale } from './trades.js';
 
 const t = (closeDate, asset, invested, received) => ({ id: closeDate + asset, closeDate, asset, type: 'Long', invested, received });
 
@@ -46,5 +46,24 @@ describe('trades', () => {
   it('lists recent assets once, newest first', () => {
     const r = recentAssets([t('2026-01-01', 'Tesla', 1, 1), t('2026-01-05', 'amazon', 1, 1), t('2026-01-03', 'Amazon', 1, 1)]);
     expect(r).toEqual(['amazon', 'Tesla']);
+  });
+
+  it('derives the invested amount from what was received and the profit', () => {
+    const invested = investedFromSale(177, -3.61);
+    expect(invested).toBe(180.61);
+    expect(pnlOf({ invested, received: 177 })).toBe(-3.61);
+    expect(pctOf({ invested, received: 177 })).toBe(-2);
+    expect(investedFromSale(287.5, 37.5)).toBe(250);
+  });
+
+  it('parses amounts typed or pasted in Spanish/Catalan format', () => {
+    expect(parseAmount('177')).toBe(177);
+    expect(parseAmount('3,61')).toBe(3.61);
+    expect(parseAmount('-3,61 €')).toBe(-3.61);
+    expect(parseAmount('−3,61')).toBe(-3.61);
+    expect(parseAmount('1.234,56')).toBe(1234.56);
+    expect(parseAmount('12.5')).toBe(12.5);
+    expect(parseAmount('')).toBeNull();
+    expect(parseAmount('abc')).toBeNull();
   });
 });

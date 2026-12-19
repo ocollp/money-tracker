@@ -1,20 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { newTradeId, pnlOf, pctOf, toIsoDate } from '../../lib/trades.js';
+import { newTradeId, pnlOf, pctOf, toIsoDate, parseAmount, investedFromSale } from '../../lib/trades.js';
 import { formatEur, formatPctSigned, toneOf } from './tradeFormat.js';
 
 const TRADE_SIDES = ['Long', 'Short'];
-
-const parseNum = (s) => {
-  const n = Number(String(s).replace(',', '.'));
-  return String(s).trim() === '' || Number.isNaN(n) ? null : n;
-};
 
 export default function TradeFormModal({ recentAssets, onSave, onClose }) {
   const [asset, setAsset] = useState('');
   const [type, setType] = useState('Long');
   const [closeDate, setCloseDate] = useState(() => toIsoDate(new Date()));
-  const [invested, setInvested] = useState('');
   const [received, setReceived] = useState('');
+  const [profit, setProfit] = useState('');
+  const [isLoss, setIsLoss] = useState(false);
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -25,15 +21,23 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const inv = parseNum(invested);
-  const rec = parseNum(received);
+  // Typing or pasting a minus sign ("-3,61") switches to Pèrdua; the field itself keeps the amount without sign.
+  const onProfitChange = (v) => {
+    if (/[-−–]/.test(v)) setIsLoss(true);
+    setProfit(v.replace(/[-−–+]/g, ''));
+  };
+
+  const rec = parseAmount(received);
+  const profitAbs = parseAmount(profit);
+  const signedProfit = profitAbs == null ? null : (isLoss ? -Math.abs(profitAbs) : Math.abs(profitAbs));
+  const inv = rec == null || signedProfit == null ? null : investedFromSale(rec, signedProfit);
   const preview = useMemo(() => {
-    if (inv == null || rec == null || inv <= 0) return null;
+    if (inv == null || inv <= 0) return null;
     const t = { invested: inv, received: rec };
-    return { pnl: pnlOf(t), pct: pctOf(t) };
+    return { invested: inv, pnl: pnlOf(t), pct: pctOf(t) };
   }, [inv, rec]);
 
-  const valid = asset.trim() && closeDate && inv > 0 && rec != null && rec >= 0;
+  const valid = asset.trim() && closeDate && rec != null && rec >= 0 && inv != null && inv > 0;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -112,25 +116,55 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
           <input id="trade-date" type="date" className={field} value={closeDate} onChange={(e) => setCloseDate(e.target.value)} />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className={label} htmlFor="trade-invested">Invertit (€)</label>
-            <input id="trade-invested" className={field} inputMode="decimal" placeholder="250" value={invested} onChange={(e) => setInvested(e.target.value)} />
-          </div>
-          <div>
-            <label className={label} htmlFor="trade-received">Recuperat en vendre (€)</label>
-            <input id="trade-received" className={field} inputMode="decimal" placeholder="280" value={received} onChange={(e) => setReceived(e.target.value)} />
-          </div>
+        <div>
+          <label className={label} htmlFor="trade-received">Has rebut en vendre (€)</label>
+          <input id="trade-received" className={field} inputMode="decimal" enterKeyHint="next" placeholder="177,00" value={received} onChange={(e) => setReceived(e.target.value)} />
         </div>
 
-        <div className="rounded-xl bg-white/[0.04] border border-white/[0.08] px-4 py-3 flex items-baseline justify-between" aria-live="polite">
-          <span className="text-xs text-text-secondary">Resultat</span>
+        <div>
+          <label className={label} htmlFor="trade-profit">Benefici (€)</label>
+          <div className="flex gap-2">
+            <div className="glass-segmented shrink-0" role="radiogroup" aria-label="Guany o pèrdua">
+              {[[false, 'Guany'], [true, 'Pèrdua']].map(([loss, txt]) => (
+                <button
+                  key={txt}
+                  type="button"
+                  role="radio"
+                  aria-checked={isLoss === loss}
+                  onClick={() => setIsLoss(loss)}
+                  className={`glass-segmented-item min-h-10 px-3 py-2 text-sm font-medium ${isLoss === loss ? `glass-segmented-item-active ${loss ? 'text-negative' : 'text-positive'}` : ''}`}
+                >
+                  {txt}
+                </button>
+              ))}
+            </div>
+            <div className="relative flex-1 min-w-0">
+              <span aria-hidden className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] font-semibold ${isLoss ? 'text-negative' : 'text-positive'}`}>{isLoss ? '−' : '+'}</span>
+              <input id="trade-profit" className={`${field} pl-8`} inputMode="decimal" enterKeyHint="done" placeholder="3,61" value={profit} onChange={(e) => onProfitChange(e.target.value)} aria-describedby="trade-profit-hint" />
+            </div>
+          </div>
+          <p id="trade-profit-hint" className="mt-1.5 text-[11px] text-text-secondary/70">El que surt com a "Beneficio" a Trade Republic.</p>
+        </div>
+
+        <div className="rounded-xl bg-white/[0.04] border border-white/[0.08] px-4 py-3" aria-live="polite">
           {preview ? (
-            <span className={`text-lg font-semibold tabular-nums ${toneOf(preview.pnl)}`}>
-              {formatEur(preview.pnl, { sign: true })} <span className="text-sm font-medium">({formatPctSigned(preview.pct)})</span>
-            </span>
+            <>
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs text-text-secondary">Rendiment</span>
+                <span className={`text-lg font-semibold tabular-nums ${toneOf(preview.pnl)}`}>
+                  {formatEur(preview.pnl, { sign: true })} <span className="text-sm font-medium">({formatPctSigned(preview.pct)})</span>
+                </span>
+              </div>
+              <div className="mt-0.5 flex items-baseline justify-between text-xs text-text-secondary">
+                <span>Havies invertit</span>
+                <span className="tabular-nums">{formatEur(preview.invested)}</span>
+              </div>
+            </>
           ) : (
-            <span className="text-sm text-text-secondary/60">Omple invertit i recuperat</span>
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs text-text-secondary">Rendiment</span>
+              <span className="text-sm text-text-secondary/60">{inv != null && inv <= 0 ? 'Revisa els imports' : 'Omple rebut i benefici'}</span>
+            </div>
           )}
         </div>
 

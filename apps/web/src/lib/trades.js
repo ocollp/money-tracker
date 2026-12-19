@@ -2,6 +2,20 @@
 
 export const round2 = (n) => Math.round(n * 100) / 100;
 
+/** Parses a typed/pasted amount: "177", "177,00", "-3,61 €", "1.234,56" → number, or null. */
+export function parseAmount(s) {
+  let str = String(s ?? '').replace(/[€\s\u00a0]/g, '').replace(/[−–]/g, '-');
+  if (!str) return null;
+  if (str.includes(',')) str = str.replace(/\./g, '').replace(',', '.');
+  const n = Number(str);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Trade Republic shows what you received on selling and the profit (signed); the amount invested follows. */
+export function investedFromSale(received, profit) {
+  return round2(Number(received) - Number(profit));
+}
+
 export function pnlOf(t) {
   return round2(Number(t.received) - Number(t.invested));
 }
