@@ -1,8 +1,11 @@
 const eur2 = new Intl.NumberFormat('ca-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function formatEur(n, { sign = false } = {}) {
+const eur0 = new Intl.NumberFormat('ca-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+/** `whole` rounds to euros like the dashboard cards; individual trades keep cents. */
+export function formatEur(n, { sign = false, whole = false } = {}) {
   if (n == null || Number.isNaN(n)) return '—';
-  const s = eur2.format(n);
+  const s = (whole ? eur0 : eur2).format(n);
   return sign && n > 0 ? `+${s}` : s;
 }
 

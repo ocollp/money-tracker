@@ -10,9 +10,9 @@ import { formatEur, formatPctSigned, toneOf } from './tradeFormat.js';
 function Stat({ label, value, tone, hint, blur }) {
   return (
     <div className="glass-card p-3 sm:p-5 min-w-0">
-      <p className="text-xs text-text-secondary truncate">{label}</p>
-      <p className={`mt-1 text-xl sm:text-2xl font-bold tabular-nums truncate ${tone ?? 'text-text-primary'} ${blur ? 'privacy-blur' : ''}`}>{value}</p>
-      {hint ? <p className="mt-0.5 text-[11px] text-text-secondary truncate">{hint}</p> : null}
+      <p className="text-text-secondary text-sm font-medium leading-snug break-words">{label}</p>
+      <p className={`mt-1.5 sm:mt-3 text-lg sm:text-2xl font-bold tracking-tight tabular-nums truncate ${tone ?? 'text-text-primary'} ${blur ? 'privacy-blur' : ''}`}>{value}</p>
+      {hint ? <p className="mt-0.5 sm:mt-1.5 text-xs text-text-secondary leading-snug break-words">{hint}</p> : null}
     </div>
   );
 }
@@ -55,7 +55,7 @@ export default function TradesPage({ tradesState, onBack, onAddTrade }) {
     if (dx > 80 && dy < dx * 0.5) onBack();
   };
 
-  const btn = 'glass-btn flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-text-primary active:scale-[0.97] disabled:opacity-40';
+  const btn = 'glass-btn flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-text-primary active:scale-[0.97] disabled:opacity-40';
 
   return (
     <div className="space-y-4 sm:space-y-6" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
@@ -64,7 +64,7 @@ export default function TradesPage({ tradesState, onBack, onAddTrade }) {
       </button>
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2.5 text-xl sm:text-2xl font-bold tracking-tight"><img src={tradeRepublicLogo} alt="" className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg" />Trading</h2>
+          <h2 className="flex items-center gap-2 text-lg sm:text-2xl font-bold tracking-tight"><img src={tradeRepublicLogo} alt="" className="h-6 w-6 sm:h-8 sm:w-8 rounded-md sm:rounded-lg" />Trading</h2>
           <p className="text-sm text-text-secondary">Operacions tancades i el que has guanyat amb cada una.</p>
         </div>
         <div className="grid grid-cols-2 sm:flex gap-2">
@@ -95,16 +95,16 @@ export default function TradesPage({ tradesState, onBack, onAddTrade }) {
       ) : (
         <>
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <Stat label="Aquesta setmana" value={formatEur(summary.thisWeek, { sign: true })} tone={toneOf(summary.thisWeek)} blur={hideMoney} />
-            <Stat label="Aquest mes" value={formatEur(summary.thisMonth, { sign: true })} tone={toneOf(summary.thisMonth)} blur={hideMoney} />
+            <Stat label="Aquesta setmana" value={formatEur(summary.thisWeek, { sign: true, whole: true })} tone={toneOf(summary.thisWeek)} blur={hideMoney} />
+            <Stat label="Aquest mes" value={formatEur(summary.thisMonth, { sign: true, whole: true })} tone={toneOf(summary.thisMonth)} blur={hideMoney} />
             <Stat
               label="Total"
-              value={formatEur(summary.total, { sign: true })}
+              value={formatEur(summary.total, { sign: true, whole: true })}
               tone={toneOf(summary.total)}
-              hint={`${formatPctSigned(summary.totalPct)} sobre el que has invertit`}
+              hint={`${formatPctSigned(summary.totalPct)} sobre l'invertit`}
               blur={hideMoney}
             />
-            <Stat label="Operacions guanyadores" value={`${summary.winRate}%`} hint={`${summary.count} operacions en total`} />
+            <Stat label="Guanyadores" value={`${summary.winRate}%`} hint={`de ${summary.count} operacions`} />
           </section>
           <TradesCharts trades={trades} />
           <TradesHistory trades={trades} onDelete={remove} />
