@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { TRADE_TYPES, newTradeId, pnlOf, pctOf, toIsoDate } from '../../lib/trades.js';
+import { newTradeId, pnlOf, pctOf, toIsoDate } from '../../lib/trades.js';
 import { formatEur, formatPctSigned, toneOf } from './tradeFormat.js';
 
 const parseNum = (s) => {
@@ -7,9 +7,8 @@ const parseNum = (s) => {
   return String(s).trim() === '' || Number.isNaN(n) ? null : n;
 };
 
-export default function TradeFormModal({ knownAssets, onSave, onClose }) {
+export default function TradeFormModal({ recentAssets, onSave, onClose }) {
   const [asset, setAsset] = useState('');
-  const [type, setType] = useState('Long');
   const [closeDate, setCloseDate] = useState(() => toIsoDate(new Date()));
   const [invested, setInvested] = useState('');
   const [received, setReceived] = useState('');
@@ -39,7 +38,7 @@ export default function TradeFormModal({ knownAssets, onSave, onClose }) {
     setSaving(true);
     setError(null);
     try {
-      await onSave({ id: newTradeId(), asset: asset.trim(), type, closeDate, invested: inv, received: rec, notes: notes.trim() });
+      await onSave({ id: newTradeId(), asset: asset.trim(), type: '', closeDate, invested: inv, received: rec, notes: notes.trim() });
       onClose();
     } catch (err) {
       setError(err.message || 'No s\'ha pogut desar');
@@ -64,27 +63,27 @@ export default function TradeFormModal({ knownAssets, onSave, onClose }) {
         </div>
 
         <div>
-          <label className={label} htmlFor="trade-asset">Actiu</label>
+          <label className={label} htmlFor="trade-asset">Empresa o actiu</label>
           <input id="trade-asset" className={field} list="trade-assets" placeholder="Amazon, Nvidia, MSCI World…" value={asset} onChange={(e) => setAsset(e.target.value)} autoFocus autoComplete="off" />
-          <datalist id="trade-assets">{knownAssets.map((a) => <option key={a} value={a} />)}</datalist>
-        </div>
-
-        <div>
-          <span className={label}>Tipus</span>
-          <div className="glass-segmented" role="radiogroup" aria-label="Tipus">
-            {TRADE_TYPES.map((tp) => (
-              <button
-                key={tp}
-                type="button"
-                role="radio"
-                aria-checked={type === tp}
-                onClick={() => setType(tp)}
-                className={`glass-segmented-item flex-1 px-2.5 py-1.5 text-xs font-medium ${type === tp ? 'glass-segmented-item-active' : ''}`}
-              >
-                {tp}
-              </button>
-            ))}
-          </div>
+          <datalist id="trade-assets">{recentAssets.map((a) => <option key={a} value={a} />)}</datalist>
+          {recentAssets.length ? (
+            <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Recents">
+              {recentAssets.map((a) => {
+                const on = asset.trim().toLowerCase() === a.toLowerCase();
+                return (
+                  <button
+                    key={a}
+                    type="button"
+                    onClick={() => setAsset(a)}
+                    aria-pressed={on}
+                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${on ? 'border-brand/60 bg-brand/15 text-brand' : 'border-white/[0.12] bg-white/[0.05] text-text-secondary hover:text-text-primary hover:bg-white/[0.09]'}`}
+                  >
+                    {a}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
 
         <div>

@@ -9,6 +9,7 @@ describe('tradesSheet', () => {
     expect(sanitizeTrade({ ...valid, closeDate: '15/12/2026' })).toBeNull();
     expect(sanitizeTrade({ ...valid, asset: '  ' })).toBeNull();
     expect(sanitizeTrade(valid)).toEqual(valid);
+    expect(sanitizeTrade({ ...valid, type: '' })).toEqual({ ...valid, type: '' });
   });
 
   it('writes result and return in the row', () => {

@@ -11,18 +11,18 @@ export async function downloadTradesExcel(trades, filename = 'trades.xlsx') {
 
   const ws = wb.addWorksheet('Operacions', { views: [{ state: 'frozen', ySplit: 1 }] });
   ws.columns = [
-    { header: 'Data', width: 12 }, { header: 'Actiu', width: 18 }, { header: 'Tipus', width: 10 },
+    { header: 'Data', width: 12 }, { header: 'Actiu', width: 18 },
     { header: 'Invertit (€)', width: 14 }, { header: 'Recuperat (€)', width: 14 },
     { header: 'Guany (€)', width: 13 }, { header: 'Rendiment (%)', width: 14 }, { header: 'Notes', width: 30 },
   ];
   for (const t of sorted) {
-    ws.addRow([new Date(`${t.closeDate}T12:00:00`), t.asset, t.type, Number(t.invested), Number(t.received), pnlOf(t), pctOf(t) / 100, t.notes || '']);
+    ws.addRow([new Date(`${t.closeDate}T12:00:00`), t.asset, Number(t.invested), Number(t.received), pnlOf(t), pctOf(t) / 100, t.notes || '']);
   }
   ws.getRow(1).font = { bold: true };
   ws.getColumn(1).numFmt = 'dd/mm/yyyy';
-  [4, 5, 6].forEach((c) => { ws.getColumn(c).numFmt = MONEY; });
-  ws.getColumn(7).numFmt = PCT;
-  ws.autoFilter = { from: 'A1', to: 'H1' };
+  [3, 4, 5].forEach((c) => { ws.getColumn(c).numFmt = MONEY; });
+  ws.getColumn(6).numFmt = PCT;
+  ws.autoFilter = { from: 'A1', to: 'G1' };
 
   const months = new Map();
   for (const t of sorted) {

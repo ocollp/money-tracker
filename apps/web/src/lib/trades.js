@@ -1,5 +1,4 @@
 // Closed trades (Trade Republic etc.): one entry per sold position.
-export const TRADE_TYPES = ['Long', 'Short', 'Acció', 'ETF', 'Cripto', 'Altres'];
 
 export const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -92,6 +91,36 @@ export function tradesSummary(trades, now = new Date()) {
   };
 }
 
+/** This month's result compared with last month's, for the dashboard card. */
+export function monthlyTradingResult(trades, now = new Date()) {
+  const thisKey = toIsoDate(now).slice(0, 7);
+  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const prevKey = toIsoDate(prev).slice(0, 7);
+  const inMonth = (key) => trades.filter((t) => t.closeDate.startsWith(key));
+  const sum = (list) => round2(list.reduce((a, t) => a + pnlOf(t), 0));
+  const current = inMonth(thisKey);
+  const thisMonth = sum(current);
+  const prevMonth = sum(inMonth(prevKey));
+  const invested = current.reduce((a, t) => a + Number(t.invested), 0);
+  return {
+    thisMonth,
+    prevMonth,
+    change: round2(thisMonth - prevMonth),
+    pct: invested ? round2((thisMonth / invested) * 100) : null,
+    count: current.length,
+  };
+}
+
+/** Distinct asset names, most recently traded first (for quick picking in the form). */
+export function recentAssets(trades, limit = 8) {
+  const seen = new Map();
+  for (const t of sortTradesNewestFirst(trades)) {
+    const name = t.asset.trim();
+    if (name && !seen.has(name.toLowerCase())) seen.set(name.toLowerCase(), name);
+  }
+  return [...seen.values()].slice(0, limit);
+}
+
 /** Net result per asset, best first. */
 export function resultByAsset(trades) {
   const m = new Map();
@@ -115,24 +144,20 @@ export function newTradeId() {
 
 /** Invented trades for demo mode (deterministic). */
 export function buildDemoTrades(now = new Date()) {
-  const assets = [
-    ['Amazon', 'Long'], ['Nvidia', 'Long'], ['Tesla', 'Short'], ['Apple', 'Long'],
-    ['MSCI World', 'ETF'], ['Bitcoin', 'Cripto'], ['Microsoft', 'Long'], ['Meta', 'Short'],
-  ];
+  const assets = ['Amazon', 'Nvidia', 'Tesla', 'Apple', 'MSCI World', 'Alphabet', 'Microsoft', 'Meta'];
   let seed = 11;
   const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
   const out = [];
   for (let i = 0; i < 36; i++) {
     const d = new Date(now);
     d.setDate(d.getDate() - Math.floor(rnd() * 160));
-    const [asset, type] = assets[Math.floor(rnd() * assets.length)];
+    const asset = assets[Math.floor(rnd() * assets.length)];
     const invested = Math.round(50 + rnd() * 450);
     const pct = (rnd() - 0.4) * 36;
     out.push({
       id: `demo-${i}`,
       closeDate: toIsoDate(d),
       asset,
-      type,
       invested,
       received: round2(invested * (1 + pct / 100)),
       notes: '',

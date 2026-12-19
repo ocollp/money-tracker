@@ -62,6 +62,9 @@ export const t = {
   kpiAvailableCash: "Cash",
   kpiTotalWealth: "Patrimoni total",
   kpiVsPrevMonth: (pct) => `${pct} respecte al mes anterior`,
+  kpiTrading: "Trading",
+  kpiTradingAdd: "Afegir trade",
+  kpiTradingCount: (n) => (n === 1 ? "1 operació" : `${n} operacions`),
   kpiPatrimonyBreakdown: ({ liquid, travel, housing }) => {
     const parts = [
       `${liquid} diners`,
@@ -186,9 +189,6 @@ export const t = {
   settingsNoApi:
     "Sense VITE_API_URL: aquests valors venen del teu .env (arrel del repositori o apps/web/) o del desplegament. Edita'l i reinicia el servidor de desenvolupament per aplicar canvis.",
   sectionProfiles: "Perfils",
-  sectionNav: "Seccions",
-  sectionFinances: "Finances",
-  sectionTrades: "Trades",
   sectionSheets: "Google Sheets",
   sectionMortgage: "Hipoteca",
   sectionOther: "Altres",

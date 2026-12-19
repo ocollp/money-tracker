@@ -39,7 +39,7 @@ export default function TradesHistory({ trades, onDelete }) {
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 text-sm font-medium text-text-primary">
                   <span className="truncate">{t.asset}</span>
-                  <span className="shrink-0 rounded-md border border-white/[0.12] bg-white/[0.05] px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-text-secondary">{t.type}</span>
+                  {t.type ? <span className="shrink-0 rounded-md border border-white/[0.12] bg-white/[0.05] px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-text-secondary">{t.type}</span> : null}
                 </p>
                 <p className="text-xs text-text-secondary truncate">
                   {formatTradeDate(t.closeDate)}
