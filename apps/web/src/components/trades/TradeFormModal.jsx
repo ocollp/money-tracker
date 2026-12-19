@@ -36,7 +36,6 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
   const [received, setReceived] = useState('');
   const [profit, setProfit] = useState('');
   const [isLoss, setIsLoss] = useState(false);
-  const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
@@ -74,7 +73,7 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
     setSaving(true);
     setError(null);
     try {
-      await onSave({ id: newTradeId(), asset: asset.trim(), type, closeDate, invested: inv, received: rec, notes: notes.trim() });
+      await onSave({ id: newTradeId(), asset: asset.trim(), type, closeDate, invested: inv, received: rec, notes: '' });
       onClose();
     } catch (err) {
       setError(err.message || 'No s\'ha pogut desar');
@@ -82,167 +81,144 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
     }
   };
 
-  const label = 'block text-xs font-medium text-text-secondary mb-1.5';
-  const field = 'w-full rounded-xl bg-white/[0.05] border border-white/[0.12] px-3.5 py-2.5 text-[15px] text-text-primary placeholder:text-text-secondary/50 outline-none focus:border-brand/60 focus:bg-white/[0.08] transition-colors [color-scheme:dark]';
+  const label = 'block text-xs font-medium text-text-secondary mb-1';
+  // 16px text: smaller inputs make iOS zoom the whole page in when they get focus.
+  const field = 'w-full rounded-xl bg-white/[0.05] border border-white/[0.12] px-3 py-2 text-[16px] text-text-primary placeholder:text-text-secondary/50 outline-none focus:border-brand/60 focus:bg-white/[0.08] transition-colors [color-scheme:dark]';
+  const seg = 'glass-segmented-item flex-1 min-h-9 px-2 py-1.5 text-sm font-medium';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center glass-overlay" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center glass-overlay" onClick={onClose}>
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
-        className="glass-card w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-b-none sm:rounded-b-[1.25rem] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] space-y-4"
+        className="glass-card flex h-[100dvh] w-full flex-col rounded-none sm:h-auto sm:max-h-[90dvh] sm:max-w-md sm:rounded-[1.25rem]"
         aria-label="Nova operació"
       >
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Nova operació tancada</h2>
+        <div className="flex shrink-0 items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-2 sm:px-5 sm:pt-4">
+          <h2 className="text-base font-semibold">Nova operació</h2>
           <button type="button" onClick={onClose} className="min-h-10 min-w-10 -mr-2 rounded-lg text-text-secondary hover:text-text-primary" aria-label="Tancar">✕</button>
         </div>
 
-        <div>
-          <label className={label} htmlFor="trade-asset">Empresa o actiu</label>
-          <input id="trade-asset" className={field} list="trade-assets" placeholder="Amazon, Nvidia, MSCI World…" value={asset} onChange={(e) => setAsset(e.target.value)} autoComplete="off" />
-          <datalist id="trade-assets">{recentAssets.map((a) => <option key={a} value={a} />)}</datalist>
-          {recentAssets.length ? (
-            <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Recents">
-              {recentAssets.map((a) => {
-                const on = asset.trim().toLowerCase() === a.toLowerCase();
-                return (
-                  <button
-                    key={a}
-                    type="button"
-                    onClick={() => setAsset(a)}
-                    aria-pressed={on}
-                    className={`min-h-9 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${on ? 'border-brand/60 bg-brand/15 text-brand' : 'border-white/[0.12] bg-white/[0.05] text-text-secondary hover:text-text-primary hover:bg-white/[0.09]'}`}
-                  >
-                    {a}
-                  </button>
-                );
-              })}
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 pb-3 sm:px-5">
+          <div>
+            <label className={label} htmlFor="trade-asset">Empresa o actiu</label>
+            <input id="trade-asset" className={field} list="trade-assets" placeholder="Amazon, Nvidia…" value={asset} onChange={(e) => setAsset(e.target.value)} autoComplete="off" />
+            <datalist id="trade-assets">{recentAssets.map((a) => <option key={a} value={a} />)}</datalist>
+            {recentAssets.length ? (
+              <div className="-mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] sm:-mx-5 sm:px-5" aria-label="Recents">
+                {recentAssets.map((a) => {
+                  const on = asset.trim().toLowerCase() === a.toLowerCase();
+                  return (
+                    <button
+                      key={a}
+                      type="button"
+                      onClick={() => setAsset(a)}
+                      aria-pressed={on}
+                      className={`min-h-8 shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-sm font-medium transition-colors ${on ? 'border-brand/60 bg-brand/15 text-brand' : 'border-white/[0.12] bg-white/[0.05] text-text-secondary hover:text-text-primary hover:bg-white/[0.09]'}`}
+                    >
+                      {a}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+
+          <div>
+            <span className={label}>Posició</span>
+            <div className="glass-segmented" role="radiogroup" aria-label="Posició">
+              {TRADE_SIDES.map((tp) => (
+                <button key={tp} type="button" role="radio" aria-checked={type === tp} onClick={() => setType(tp)} className={`${seg} ${type === tp ? 'glass-segmented-item-active' : ''}`}>
+                  {tp}
+                </button>
+              ))}
             </div>
-          ) : null}
-        </div>
-
-        <div>
-          <span className={label}>Posició</span>
-          <div className="glass-segmented" role="radiogroup" aria-label="Posició">
-            {TRADE_SIDES.map((tp) => (
-              <button
-                key={tp}
-                type="button"
-                role="radio"
-                aria-checked={type === tp}
-                onClick={() => setType(tp)}
-                className={`glass-segmented-item flex-1 min-h-10 px-3 py-2 text-sm font-medium ${type === tp ? 'glass-segmented-item-active' : ''}`}
-              >
-                {tp}
-              </button>
-            ))}
           </div>
-        </div>
 
-        <div>
-          <span className={label}>Data de venda</span>
-          <div className="glass-segmented" role="radiogroup" aria-label="Data de venda">
-            {[['today', 'Avui'], ['yesterday', 'Ahir'], ['other', 'Altra data']].map(([mode, txt]) => (
-              <button
-                key={mode}
-                type="button"
-                role="radio"
-                aria-checked={dateMode === mode}
-                onClick={() => chooseDate(mode)}
-                className={`glass-segmented-item flex-1 min-h-10 px-3 py-2 text-sm font-medium ${dateMode === mode ? 'glass-segmented-item-active' : ''}`}
-              >
-                {txt}
-              </button>
-            ))}
-          </div>
-          {pickOther ? (
-            <input
-              ref={dateInputRef}
-              id="trade-date"
-              type="date"
-              aria-label="Tria la data de venda"
-              className={`${field} mt-2`}
-              max={today}
-              value={closeDate}
-              onChange={(e) => setCloseDate(e.target.value)}
-            />
-          ) : null}
-        </div>
-
-        <div>
-          <label className={label} htmlFor="trade-received">Has rebut <span className="text-text-secondary/60">(«Recibiste»)</span></label>
-          <input id="trade-received" className={field} inputMode="decimal" enterKeyHint="next" placeholder="351,03 €" value={received} onChange={(e) => setReceived(e.target.value)} />
-        </div>
-
-        <div>
-          <label className={label} htmlFor="trade-profit">Benefici en € <span className="text-text-secondary/60">(«Beneficios»)</span></label>
-          <div className="flex gap-2">
-            <div className="glass-segmented shrink-0" role="radiogroup" aria-label="Guany o pèrdua">
-              {[[false, '▲ Guany'], [true, '▼ Pèrdua']].map(([loss, txt]) => (
-                <button
-                  key={txt}
-                  type="button"
-                  role="radio"
-                  aria-checked={isLoss === loss}
-                  onClick={() => setIsLoss(loss)}
-                  className={`glass-segmented-item min-h-10 px-3 py-2 text-sm font-medium ${isLoss === loss ? `glass-segmented-item-active ${loss ? 'text-negative' : 'text-positive'}` : ''}`}
-                >
+          <div>
+            <span className={label}>Data de venda</span>
+            <div className="glass-segmented" role="radiogroup" aria-label="Data de venda">
+              {[['today', 'Avui'], ['yesterday', 'Ahir'], ['other', 'Altra data']].map(([mode, txt]) => (
+                <button key={mode} type="button" role="radio" aria-checked={dateMode === mode} onClick={() => chooseDate(mode)} className={`${seg} ${dateMode === mode ? 'glass-segmented-item-active' : ''}`}>
                   {txt}
                 </button>
               ))}
             </div>
-            <div className="relative flex-1 min-w-0">
-              <span aria-hidden className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] font-semibold ${isLoss ? 'text-negative' : 'text-positive'}`}>{isLoss ? '−' : '+'}</span>
-              <input id="trade-profit" className={`${field} pl-8 font-semibold ${profit.trim() ? (isLoss ? '!text-negative' : '!text-positive') : ''}`} inputMode="decimal" enterKeyHint="done" placeholder="19,13 €" value={profit} onChange={(e) => onProfitChange(e.target.value)} aria-describedby="trade-profit-hint" />
-            </div>
+            {pickOther ? (
+              <input
+                ref={dateInputRef}
+                id="trade-date"
+                type="date"
+                aria-label="Tria la data de venda"
+                className={`${field} mt-2`}
+                max={today}
+                value={closeDate}
+                onChange={(e) => setCloseDate(e.target.value)}
+              />
+            ) : null}
           </div>
-          <p id="trade-profit-hint" className={`mt-1.5 text-[11px] ${typedPct ? 'text-negative font-medium' : 'text-text-secondary/70'}`}>
-            {typedPct ? 'Aquí va l\'import en €, no el %. A Trade Republic és el número de «Beneficios» (el que porta €).' : 'A Trade Republic, el número amb € de «Beneficios», no el %.'}
-          </p>
-        </div>
 
-        <div className="rounded-xl bg-white/[0.04] border border-white/[0.08] px-4 py-3" aria-live="polite">
-          {preview ? (
-            <>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <div className="text-xs text-text-secondary">Benefici</div>
-                  <div className={`text-lg font-semibold tabular-nums ${toneOf(preview.pnl)}`}>{formatPctSigned(preview.pct, 2)}</div>
-                </div>
-                <div>
-                  <div className="text-xs text-text-secondary">Benefici en €</div>
-                  <div className={`text-lg font-semibold tabular-nums ${toneOf(preview.pnl)}`}>{formatEur(preview.pnl, { sign: true })}</div>
-                </div>
+          <div>
+            <label className={label} htmlFor="trade-received">Has rebut <span className="text-text-secondary/60">(«Recibiste»)</span></label>
+            <input id="trade-received" className={field} inputMode="decimal" enterKeyHint="next" placeholder="351,03 €" value={received} onChange={(e) => setReceived(e.target.value)} />
+          </div>
+
+          <div>
+            <label className={label} htmlFor="trade-profit">Benefici en € <span className="text-text-secondary/60">(«Beneficios», no el %)</span></label>
+            <div className="flex gap-2">
+              <div className="glass-segmented shrink-0" role="radiogroup" aria-label="Guany o pèrdua">
+                {[[false, '▲ Guany'], [true, '▼ Pèrdua']].map(([loss, txt]) => (
+                  <button
+                    key={txt}
+                    type="button"
+                    role="radio"
+                    aria-checked={isLoss === loss}
+                    onClick={() => setIsLoss(loss)}
+                    className={`glass-segmented-item min-h-9 px-2.5 py-1.5 text-sm font-medium ${isLoss === loss ? `glass-segmented-item-active ${loss ? 'text-negative' : 'text-positive'}` : ''}`}
+                  >
+                    {txt}
+                  </button>
+                ))}
               </div>
-              <div className="mt-2 flex items-baseline justify-between text-xs text-text-secondary">
+              <div className="relative min-w-0 flex-1">
+                <span aria-hidden className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[16px] font-semibold ${isLoss ? 'text-negative' : 'text-positive'}`}>{isLoss ? '−' : '+'}</span>
+                <input id="trade-profit" className={`${field} pl-7 font-semibold ${profit.trim() ? (isLoss ? '!text-negative' : '!text-positive') : ''}`} inputMode="decimal" enterKeyHint="done" placeholder="19,13 €" value={profit} onChange={(e) => onProfitChange(e.target.value)} aria-describedby="trade-profit-hint" />
+              </div>
+            </div>
+            {typedPct ? (
+              <p id="trade-profit-hint" className="mt-1 text-xs font-medium text-negative">Aquí va l&apos;import en €, no el %.</p>
+            ) : null}
+          </div>
+
+          {preview ? (
+            <div className="rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2" aria-live="polite">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-xs text-text-secondary">Rendiment</span>
+                <span className={`text-base font-semibold tabular-nums ${toneOf(preview.pnl)}`}>
+                  {formatPctSigned(preview.pct, 2)} · {formatEur(preview.pnl, { sign: true })}
+                </span>
+              </div>
+              <div className="flex items-baseline justify-between text-xs text-text-secondary">
                 <span>Havies invertit</span>
                 <span className="tabular-nums">{formatEur(preview.invested)}</span>
               </div>
-              <p className="mt-1.5 text-[11px] text-text-secondary/70">El % hauria de coincidir amb el de Trade Republic (pot variar 0,01 per arrodoniment).</p>
-            </>
-          ) : (
-            <div className="flex items-baseline justify-between">
-              <span className="text-xs text-text-secondary">Rendiment</span>
-              <span className="text-sm text-text-secondary/60">{inv != null && inv <= 0 ? 'Revisa els imports' : 'Omple «Recibiste» i «Beneficios»'}</span>
             </div>
-          )}
+          ) : inv != null && inv <= 0 ? (
+            <p className="text-xs text-negative" aria-live="polite">Revisa els imports.</p>
+          ) : null}
+
+          {error ? <p className="text-negative text-xs">{error}</p> : null}
         </div>
 
-        <div>
-          <label className={label} htmlFor="trade-notes">Notes (opcional)</label>
-          <input id="trade-notes" className={field} placeholder="Per què vaig entrar / sortir…" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <div className="shrink-0 border-t border-white/[0.06] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-5">
+          <button
+            type="submit"
+            disabled={!valid || saving}
+            className="w-full rounded-xl bg-brand/90 hover:bg-brand text-slate-950 font-semibold py-3 transition-all active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100"
+          >
+            {saving ? 'Desant…' : 'Desar operació'}
+          </button>
         </div>
-
-        {error ? <p className="text-negative text-xs">{error}</p> : null}
-
-        <button
-          type="submit"
-          disabled={!valid || saving}
-          className="w-full rounded-xl bg-brand/90 hover:bg-brand text-slate-950 font-semibold py-3 transition-all active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100"
-        >
-          {saving ? 'Desant…' : 'Desar operació'}
-        </button>
       </form>
     </div>
   );
