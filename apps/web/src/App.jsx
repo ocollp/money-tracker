@@ -708,7 +708,7 @@ export default function App() {
                     type="button"
                     onClick={(e) => { e.stopPropagation(); openTradeForm(); }}
                     onKeyDown={(e) => e.stopPropagation()}
-                    className="mt-2 sm:mt-3 inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-text-primary hover:bg-white/[0.12] active:scale-[0.97] transition"
+                    className="mt-2 sm:mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.06] px-3 py-1.5 text-sm font-medium text-text-primary hover:bg-white/[0.12] active:scale-[0.97] transition"
                   >
                     <span aria-hidden className="text-sm leading-none">+</span>{t.kpiTradingAdd}
                   </button>
