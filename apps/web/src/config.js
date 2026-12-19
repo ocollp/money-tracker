@@ -7,6 +7,8 @@ export const HAS_BACKEND = Boolean(rawApiUrl) || useDevProxy;
 export const SPREADSHEET_ID = import.meta.env.VITE_SPREADSHEET_ID;
 export const SPREADSHEET_ID_2 = import.meta.env.VITE_SPREADSHEET_ID_2 || '';
 export const SPREADSHEET_ID_3 = import.meta.env.VITE_SPREADSHEET_ID_3 || '';
+/** Separate sheet for closed trades (never the finances sheet). */
+export const TRADES_SPREADSHEET_ID = (import.meta.env.VITE_TRADES_SPREADSHEET_ID || '').trim();
 export const SHEET_RANGE = 'A:I';
 export const SCOPES =
   'https://www.googleapis.com/auth/spreadsheets openid email profile https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email';

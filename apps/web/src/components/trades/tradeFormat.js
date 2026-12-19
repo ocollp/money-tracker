@@ -1,0 +1,28 @@
+const eur2 = new Intl.NumberFormat('ca-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export function formatEur(n, { sign = false } = {}) {
+  if (n == null || Number.isNaN(n)) return '—';
+  const s = eur2.format(n);
+  return sign && n > 0 ? `+${s}` : s;
+}
+
+export function formatPctSigned(n) {
+  if (n == null || Number.isNaN(n)) return '—';
+  return `${n > 0 ? '+' : ''}${n.toLocaleString('ca-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+}
+
+export function formatTradeDate(iso) {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString('ca-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+export const toneOf = (n) => (n > 0 ? 'text-positive' : n < 0 ? 'text-negative' : 'text-text-secondary');
+
+// Chart tokens (dark surface). Gain/loss also differ by position (above/below zero) and sign in labels.
+export const CHART = {
+  gain: '#34d399',
+  loss: '#f87171',
+  line: '#38bdf8',
+  grid: 'rgba(255,255,255,0.06)',
+  axis: '#94a3b8',
+  tooltip: { background: '#0f1520', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, fontSize: 12 },
+};

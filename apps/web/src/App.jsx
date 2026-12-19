@@ -27,6 +27,7 @@ import {
   SPREADSHEET_ID_3,
   API_URL,
   HAS_BACKEND,
+  TRADES_SPREADSHEET_ID,
 } from './config';
 import { SHEET_AUTH_ERRORS } from './services/sheetsApi';
 import { usePasskey } from './hooks/usePasskey.js';
@@ -53,6 +54,7 @@ import { availableCash } from './lib/availableCash.js';
 const LoginScreen = lazy(() => import('./components/LoginScreen'));
 const NoSheetAccessScreen = lazy(() => import('./components/NoSheetAccessScreen'));
 const AddMonthModal = lazy(() => import('./components/AddMonthModal'));
+const TradesPage = lazy(() => import('./components/trades/TradesPage.jsx'));
 
 const PROFILE_KEY = 'mt_profile';
 
@@ -96,6 +98,7 @@ export default function App() {
   const [profile, setProfile] = useState(getInitialProfile);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [addMonthOpen, setAddMonthOpen] = useState(false);
+  const [section, setSection] = useState('finances');
   const [selectedAssetClasses, setSelectedAssetClasses] = useState([]);
   const [selectedMonthKey, setSelectedMonthKey] = useState(null);
   const handleDistributionEntitySelect = useCallback((name) => {
@@ -272,6 +275,15 @@ export default function App() {
   }, [selectedAssetClasses, displayStats]);
 
   const effectiveUser = apiUser || user;
+
+  // Trades is personal to the primary profile (Olga) and lives in its own, separate spreadsheet.
+  const tradesEnabled = demo || (HAS_BACKEND && effectiveProfile === PROFILE_PRIMARY_ID);
+  const activeSection = tradesEnabled ? section : 'finances';
+  const selectSection = useCallback((id) => {
+    setSection(id);
+    setDrawerOpen(false);
+    window.scrollTo({ top: 0 });
+  }, []);
 
   const switchProfile = useCallback((id) => {
     setProfile(id);
@@ -542,6 +554,13 @@ export default function App() {
         </div>
       ) : null}
 
+      {activeSection === 'trades' ? (
+        <main className="mx-auto px-3 sm:px-6 lg:px-10 py-4 sm:py-6 flex-1 w-full">
+          <Suspense fallback={<div className="glass-card h-40 skeleton-shimmer" />}>
+            <TradesPage demo={demo} appJwt={appJwt} apiUrl={API_URL} spreadsheetId={TRADES_SPREADSHEET_ID} />
+          </Suspense>
+        </main>
+      ) : (
       <main
         className={`mx-auto px-3 sm:px-6 lg:px-10 py-4 sm:py-6 space-y-4 sm:space-y-6 touch-pan-y flex-1 pb-2 w-full transition-opacity duration-300 ${
           isRefreshing ? 'opacity-[0.92]' : 'opacity-100'
@@ -751,6 +770,7 @@ export default function App() {
 
 
       </main>
+      )}
 
       <footer className="mx-auto w-full px-3 sm:px-6 lg:px-10 mt-4 pt-4 border-t border-white/[0.06] text-center text-[11px] sm:text-xs text-text-secondary/90 space-y-1.5 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
         {updatedLabel ? (
@@ -800,6 +820,8 @@ export default function App() {
         passkey={passkey}
         demo={demo}
         onToggleDemo={demo ? stopDemo : startDemo}
+        activeSection={tradesEnabled ? activeSection : undefined}
+        onSelectSection={tradesEnabled ? selectSection : undefined}
       />
     </div>
   );
