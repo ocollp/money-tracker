@@ -50,6 +50,7 @@ import MobilePullRefresh from './components/MobilePullRefresh';
 import { useI18n } from './i18n/I18nContext.jsx';
 import { ASSET_CLASS_LABELS } from './utils/assetClassBuckets.js';
 import { availableCash } from './lib/availableCash.js';
+import tradeRepublicLogo from './assets/logos/trade-republic.png';
 import { useTrades } from './hooks/useTrades.js';
 import { monthlyTradingResult, recentAssets } from './lib/trades.js';
 
@@ -690,7 +691,7 @@ export default function App() {
                   }
                   trend={tradingMonth.change}
                   detail={t.kpiTradingCount(tradingMonth.count)}
-                  icon="📊"
+                  icon={<img src={tradeRepublicLogo} alt="" className="h-full w-full rounded-lg" />}
                   onClick={() => openSection('trades')}
                 >
                   <button
