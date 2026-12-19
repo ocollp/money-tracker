@@ -40,7 +40,6 @@ export default function CarGoal({ profiles, profile, months, appJwt, accessToken
   return (
     <CarGoalView
       title="Toyota Yaris GR Sport"
-      needLabel={CAR_PAID_TOTAL > 0 ? 'Liquidació' : undefined}
       price={price}
       people={orderedPeople}
       ownOwner={ownOwner}
