@@ -148,8 +148,10 @@ export function resultByAsset(trades) {
   return [...m.values()].sort((a, b) => b.pnl - a.pnl);
 }
 
+/** Newest sale first; same-day sales by the order they were added (sheet row), the latest on top. */
 export function sortTradesNewestFirst(trades) {
-  return [...trades].sort((a, b) => b.closeDate.localeCompare(a.closeDate));
+  const addedOrder = (t) => (t.row == null ? Number.POSITIVE_INFINITY : t.row);
+  return [...trades].sort((a, b) => b.closeDate.localeCompare(a.closeDate) || addedOrder(b) - addedOrder(a));
 }
 
 export function newTradeId() {
