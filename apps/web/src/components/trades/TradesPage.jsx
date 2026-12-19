@@ -21,7 +21,6 @@ function Stat({ label, value, tone, hint, blur }) {
 const ICON = 'w-5 h-5 shrink-0';
 const PlusIcon = () => <svg className={ICON} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>;
 const DownloadIcon = () => <svg className={ICON} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" /></svg>;
-const SheetIcon = () => <svg className={ICON} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round"><path d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 10h16M4 15h16M10 10v10" /></svg>;
 
 export default function TradesPage({ demo, appJwt, apiUrl, spreadsheetId }) {
   const { hideMoney } = usePrivacy();
@@ -62,20 +61,13 @@ export default function TradesPage({ demo, appJwt, apiUrl, spreadsheetId }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Trades</h2>
           <p className="text-sm text-text-secondary">Operacions tancades i el que has guanyat amb cada una.</p>
         </div>
-        <div className="grid grid-cols-3 sm:flex gap-2">
+        <div className="grid grid-cols-2 sm:flex gap-2">
           <button type="button" onClick={() => setFormOpen(true)} className={`${btn} !bg-brand/90 hover:!bg-brand !text-slate-950 !border-transparent font-semibold`}>
-            <PlusIcon /><span className="hidden min-[380px]:inline sm:hidden">Nova</span><span className="hidden sm:inline">Nova operació</span>
+            <PlusIcon /><span>Nova operació</span>
           </button>
           <button type="button" onClick={exportExcel} disabled={!trades.length || exporting} className={btn}>
-            <DownloadIcon /><span className="hidden min-[380px]:inline">Excel</span>
+            <DownloadIcon /><span>Excel</span>
           </button>
-          {spreadsheetId && !demo ? (
-            <a href={`https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`} target="_blank" rel="noreferrer" className={btn}>
-              <SheetIcon /><span className="hidden min-[380px]:inline">Full</span>
-            </a>
-          ) : (
-            <button type="button" disabled className={btn} title="Disponible amb el full real"><SheetIcon /><span className="hidden min-[380px]:inline">Full</span></button>
-          )}
         </div>
       </div>
 
