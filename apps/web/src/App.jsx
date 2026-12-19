@@ -693,16 +693,19 @@ export default function App() {
                   detail={t.kpiTradingCount(tradingMonth.count)}
                   icon={<img src={tradeRepublicLogo} alt="" className="h-full w-full rounded-lg" />}
                   onClick={() => openSection('trades')}
-                >
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); openTradeForm(); }}
-                    onKeyDown={(e) => e.stopPropagation()}
-                    className="mt-2 sm:mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.06] px-3 py-1.5 text-sm font-medium text-text-primary hover:bg-white/[0.12] active:scale-[0.97] transition"
-                  >
-                    <span aria-hidden className="text-sm leading-none">+</span>{t.kpiTradingAdd}
-                  </button>
-                </KpiCard>
+                  headerAction={
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); openTradeForm(); }}
+                      onKeyDown={(e) => e.stopPropagation()}
+                      aria-label={t.kpiTradingAdd}
+                      title={t.kpiTradingAdd}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/90 text-slate-950 hover:bg-brand active:scale-[0.95] transition"
+                    >
+                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5} strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
+                    </button>
+                  }
+                />
               )}
               {cash && (
                 <KpiCard
