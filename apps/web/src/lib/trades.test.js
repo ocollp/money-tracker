@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pnlOf, pctOf, groupByPeriod, tradesSummary, resultByAsset, periodKey, monthlyTradingResult, recentAssets, parseAmount, investedFromSale } from './trades.js';
+import { pnlOf, pctOf, groupByPeriod, tradesSummary, resultByAsset, periodKey, monthlyTradingResult, recentAssets, parseAmount, investedFromSale, sortTradesNewestFirst } from './trades.js';
 
 const t = (closeDate, asset, invested, received) => ({ id: closeDate + asset, closeDate, asset, type: 'Long', invested, received });
 
@@ -65,5 +65,17 @@ describe('trades', () => {
     expect(parseAmount('12.5')).toBe(12.5);
     expect(parseAmount('')).toBeNull();
     expect(parseAmount('abc')).toBeNull();
+  });
+
+  it('sorts by sale date, newest first, and same-day trades by the order they were added', () => {
+    const rows = [
+      { id: 'a', closeDate: '2026-12-10', row: 2 },
+      { id: 'b', closeDate: '2026-12-18', row: 3 },
+      { id: 'c', closeDate: '2026-12-18', row: 4 },
+      { id: 'd', closeDate: '2026-11-30', row: 5 },
+    ];
+    expect(sortTradesNewestFirst(rows).map((t) => t.id)).toEqual(['c', 'b', 'a', 'd']);
+    const justAdded = { id: 'new', closeDate: '2026-12-18' };
+    expect(sortTradesNewestFirst([...rows, justAdded]).map((t) => t.id)).toEqual(['new', 'c', 'b', 'a', 'd']);
   });
 });
