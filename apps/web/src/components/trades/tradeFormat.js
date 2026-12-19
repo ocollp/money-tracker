@@ -6,9 +6,9 @@ export function formatEur(n, { sign = false } = {}) {
   return sign && n > 0 ? `+${s}` : s;
 }
 
-export function formatPctSigned(n) {
+export function formatPctSigned(n, digits = 1) {
   if (n == null || Number.isNaN(n)) return '—';
-  return `${n > 0 ? '+' : ''}${n.toLocaleString('ca-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+  return `${n > 0 ? '+' : ''}${n.toLocaleString('ca-ES', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
 }
 
 export function formatTradeDate(iso) {

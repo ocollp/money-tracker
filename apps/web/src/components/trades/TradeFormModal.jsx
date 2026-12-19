@@ -37,7 +37,10 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
     return { invested: inv, pnl: pnlOf(t), pct: pctOf(t) };
   }, [inv, rec]);
 
-  const valid = asset.trim() && closeDate && rec != null && rec >= 0 && inv != null && inv > 0;
+  // Trade Republic shows "Beneficio 5,75 %" right next to "Beneficios 19,13 €": catch the % being typed here.
+  const typedPct = profit.includes('%');
+
+  const valid = !typedPct && asset.trim() && closeDate && rec != null && rec >= 0 && inv != null && inv > 0;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -117,15 +120,15 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
         </div>
 
         <div>
-          <label className={label} htmlFor="trade-received">Has rebut en vendre (€)</label>
-          <input id="trade-received" className={field} inputMode="decimal" enterKeyHint="next" placeholder="177,00" value={received} onChange={(e) => setReceived(e.target.value)} />
+          <label className={label} htmlFor="trade-received">Has rebut <span className="text-text-secondary/60">(«Recibiste»)</span></label>
+          <input id="trade-received" className={field} inputMode="decimal" enterKeyHint="next" placeholder="351,03 €" value={received} onChange={(e) => setReceived(e.target.value)} />
         </div>
 
         <div>
-          <label className={label} htmlFor="trade-profit">Benefici (€)</label>
+          <label className={label} htmlFor="trade-profit">Benefici en € <span className="text-text-secondary/60">(«Beneficios»)</span></label>
           <div className="flex gap-2">
             <div className="glass-segmented shrink-0" role="radiogroup" aria-label="Guany o pèrdua">
-              {[[false, 'Guany'], [true, 'Pèrdua']].map(([loss, txt]) => (
+              {[[false, '▲ Guany'], [true, '▼ Pèrdua']].map(([loss, txt]) => (
                 <button
                   key={txt}
                   type="button"
@@ -140,30 +143,37 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
             </div>
             <div className="relative flex-1 min-w-0">
               <span aria-hidden className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] font-semibold ${isLoss ? 'text-negative' : 'text-positive'}`}>{isLoss ? '−' : '+'}</span>
-              <input id="trade-profit" className={`${field} pl-8`} inputMode="decimal" enterKeyHint="done" placeholder="3,61" value={profit} onChange={(e) => onProfitChange(e.target.value)} aria-describedby="trade-profit-hint" />
+              <input id="trade-profit" className={`${field} pl-8`} inputMode="decimal" enterKeyHint="done" placeholder="19,13 €" value={profit} onChange={(e) => onProfitChange(e.target.value)} aria-describedby="trade-profit-hint" />
             </div>
           </div>
-          <p id="trade-profit-hint" className="mt-1.5 text-[11px] text-text-secondary/70">El que surt com a "Beneficio" a Trade Republic.</p>
+          <p id="trade-profit-hint" className={`mt-1.5 text-[11px] ${typedPct ? 'text-negative font-medium' : 'text-text-secondary/70'}`}>
+            {typedPct ? 'Aquí va l\'import en €, no el %. A Trade Republic és el número de «Beneficios» (el que porta €).' : 'A Trade Republic, el número amb € de «Beneficios», no el %.'}
+          </p>
         </div>
 
         <div className="rounded-xl bg-white/[0.04] border border-white/[0.08] px-4 py-3" aria-live="polite">
           {preview ? (
             <>
-              <div className="flex items-baseline justify-between">
-                <span className="text-xs text-text-secondary">Rendiment</span>
-                <span className={`text-lg font-semibold tabular-nums ${toneOf(preview.pnl)}`}>
-                  {formatEur(preview.pnl, { sign: true })} <span className="text-sm font-medium">({formatPctSigned(preview.pct)})</span>
-                </span>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <div className="text-xs text-text-secondary">Benefici</div>
+                  <div className={`text-lg font-semibold tabular-nums ${toneOf(preview.pnl)}`}>{formatPctSigned(preview.pct, 2)}</div>
+                </div>
+                <div>
+                  <div className="text-xs text-text-secondary">Benefici en €</div>
+                  <div className={`text-lg font-semibold tabular-nums ${toneOf(preview.pnl)}`}>{formatEur(preview.pnl, { sign: true })}</div>
+                </div>
               </div>
-              <div className="mt-0.5 flex items-baseline justify-between text-xs text-text-secondary">
+              <div className="mt-2 flex items-baseline justify-between text-xs text-text-secondary">
                 <span>Havies invertit</span>
                 <span className="tabular-nums">{formatEur(preview.invested)}</span>
               </div>
+              <p className="mt-1.5 text-[11px] text-text-secondary/70">El % hauria de coincidir amb el de Trade Republic (pot variar 0,01 per arrodoniment).</p>
             </>
           ) : (
             <div className="flex items-baseline justify-between">
               <span className="text-xs text-text-secondary">Rendiment</span>
-              <span className="text-sm text-text-secondary/60">{inv != null && inv <= 0 ? 'Revisa els imports' : 'Omple rebut i benefici'}</span>
+              <span className="text-sm text-text-secondary/60">{inv != null && inv <= 0 ? 'Revisa els imports' : 'Omple «Recibiste» i «Beneficios»'}</span>
             </div>
           )}
         </div>
