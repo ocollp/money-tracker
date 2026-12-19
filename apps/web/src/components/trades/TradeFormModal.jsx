@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { newTradeId, pnlOf, pctOf, toIsoDate, parseAmount, investedFromSale } from '../../lib/trades.js';
 import { formatEur, formatPctSigned, toneOf } from './tradeFormat.js';
 
@@ -7,7 +7,32 @@ const TRADE_SIDES = ['Acció', 'Long', 'Short'];
 export default function TradeFormModal({ recentAssets, onSave, onClose }) {
   const [asset, setAsset] = useState('');
   const [type, setType] = useState('Acció');
-  const [closeDate, setCloseDate] = useState(() => toIsoDate(new Date()));
+  const [{ today, yesterday }] = useState(() => {
+    const d = new Date();
+    const y = new Date(d);
+    y.setDate(d.getDate() - 1);
+    return { today: toIsoDate(d), yesterday: toIsoDate(y) };
+  });
+  const [closeDate, setCloseDate] = useState(today);
+  const [pickOther, setPickOther] = useState(false);
+  const dateInputRef = useRef(null);
+  const dateMode = pickOther ? 'other' : closeDate === yesterday ? 'yesterday' : 'today';
+  const chooseDate = (mode) => {
+    if (mode === 'other') {
+      setPickOther(true);
+      return;
+    }
+    setPickOther(false);
+    setCloseDate(mode === 'yesterday' ? yesterday : today);
+  };
+
+  // Opening "Altra data" shows the native calendar straight away where the browser allows it.
+  useEffect(() => {
+    if (!pickOther) return;
+    const el = dateInputRef.current;
+    el?.focus();
+    try { el?.showPicker?.(); } catch { /* not allowed or not supported: the field is still there */ }
+  }, [pickOther]);
   const [received, setReceived] = useState('');
   const [profit, setProfit] = useState('');
   const [isLoss, setIsLoss] = useState(false);
@@ -116,8 +141,33 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
         </div>
 
         <div>
-          <label className={label} htmlFor="trade-date">Data de venda</label>
-          <input id="trade-date" type="date" className={field} value={closeDate} onChange={(e) => setCloseDate(e.target.value)} />
+          <span className={label}>Data de venda</span>
+          <div className="glass-segmented" role="radiogroup" aria-label="Data de venda">
+            {[['today', 'Avui'], ['yesterday', 'Ahir'], ['other', 'Altra data']].map(([mode, txt]) => (
+              <button
+                key={mode}
+                type="button"
+                role="radio"
+                aria-checked={dateMode === mode}
+                onClick={() => chooseDate(mode)}
+                className={`glass-segmented-item flex-1 min-h-10 px-3 py-2 text-sm font-medium ${dateMode === mode ? 'glass-segmented-item-active' : ''}`}
+              >
+                {txt}
+              </button>
+            ))}
+          </div>
+          {pickOther ? (
+            <input
+              ref={dateInputRef}
+              id="trade-date"
+              type="date"
+              aria-label="Tria la data de venda"
+              className={`${field} mt-2`}
+              max={today}
+              value={closeDate}
+              onChange={(e) => setCloseDate(e.target.value)}
+            />
+          ) : null}
         </div>
 
         <div>
