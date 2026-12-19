@@ -10,6 +10,7 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
   const [closeDate, setCloseDate] = useState(() => toIsoDate(new Date()));
   const [received, setReceived] = useState('');
   const [profit, setProfit] = useState('');
+  const [isLoss, setIsLoss] = useState(false);
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -20,9 +21,15 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  // Typing or pasting a minus sign ("-3,61") switches to Pèrdua; the field itself keeps the amount without sign.
+  const onProfitChange = (v) => {
+    if (/[-−–]/.test(v)) setIsLoss(true);
+    setProfit(v.replace(/[-−–+]/g, ''));
+  };
+
   const rec = parseAmount(received);
-  // "-3,61" is a loss, "+19,13" or "19,13" a gain (Trade Republic marks gains with ▲, so no sign means gain).
-  const signedProfit = parseAmount(profit);
+  const profitAbs = parseAmount(profit);
+  const signedProfit = profitAbs == null ? null : (isLoss ? -Math.abs(profitAbs) : Math.abs(profitAbs));
   const inv = rec == null || signedProfit == null ? null : investedFromSale(rec, signedProfit);
   const preview = useMemo(() => {
     if (inv == null || inv <= 0) return null;
@@ -119,18 +126,28 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
 
         <div>
           <label className={label} htmlFor="trade-profit">Benefici en € <span className="text-text-secondary/60">(«Beneficios»)</span></label>
-          <input
-            id="trade-profit"
-            className={`${field} font-semibold ${signedProfit > 0 ? '!text-positive' : signedProfit < 0 ? '!text-negative' : ''}`}
-            enterKeyHint="done"
-            autoComplete="off"
-            placeholder="19,13 o -3,61"
-            value={profit}
-            onChange={(e) => setProfit(e.target.value)}
-            aria-describedby="trade-profit-hint"
-          />
+          <div className="flex gap-2">
+            <div className="glass-segmented shrink-0" role="radiogroup" aria-label="Guany o pèrdua">
+              {[[false, '▲ Guany'], [true, '▼ Pèrdua']].map(([loss, txt]) => (
+                <button
+                  key={txt}
+                  type="button"
+                  role="radio"
+                  aria-checked={isLoss === loss}
+                  onClick={() => setIsLoss(loss)}
+                  className={`glass-segmented-item min-h-10 px-3 py-2 text-sm font-medium ${isLoss === loss ? `glass-segmented-item-active ${loss ? 'text-negative' : 'text-positive'}` : ''}`}
+                >
+                  {txt}
+                </button>
+              ))}
+            </div>
+            <div className="relative flex-1 min-w-0">
+              <span aria-hidden className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] font-semibold ${isLoss ? 'text-negative' : 'text-positive'}`}>{isLoss ? '−' : '+'}</span>
+              <input id="trade-profit" className={`${field} pl-8`} inputMode="decimal" enterKeyHint="done" placeholder="19,13 €" value={profit} onChange={(e) => onProfitChange(e.target.value)} aria-describedby="trade-profit-hint" />
+            </div>
+          </div>
           <p id="trade-profit-hint" className={`mt-1.5 text-[11px] ${typedPct ? 'text-negative font-medium' : 'text-text-secondary/70'}`}>
-            {typedPct ? 'Aquí va l\'import en €, no el %. A Trade Republic és el número de «Beneficios» (el que porta €).' : 'El número amb € de «Beneficios», no el %. Si és pèrdua, posa-hi un − davant.'}
+            {typedPct ? 'Aquí va l\'import en €, no el %. A Trade Republic és el número de «Beneficios» (el que porta €).' : 'A Trade Republic, el número amb € de «Beneficios», no el %.'}
           </p>
         </div>
 
