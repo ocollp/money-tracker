@@ -677,17 +677,6 @@ export default function App() {
                   icon="🏠"
                 />
               )}
-              {cash && (
-                <KpiCard
-                  className={kpiCount % 2 === 1 && !tradesEnabled ? 'col-span-2' : ''}
-                  title={t.kpiAvailableCash}
-                  value={formatMoney(cash.current)}
-                  privacyPct={cash.pct}
-                  subtitle={cash.change != null ? t.kpiVsPrevMonth(formatChangeAbs(cash.change)) : null}
-                  trend={cash.change ?? 0}
-                  icon="💶"
-                />
-              )}
               {tradesEnabled && (
                 <KpiCard
                   className={(kpiCount + (cash ? 0 : -1)) % 2 === 0 ? 'col-span-2' : ''}
@@ -713,6 +702,17 @@ export default function App() {
                     <span aria-hidden className="text-sm leading-none">+</span>{t.kpiTradingAdd}
                   </button>
                 </KpiCard>
+              )}
+              {cash && (
+                <KpiCard
+                  className={kpiCount % 2 === 1 && !tradesEnabled ? 'col-span-2' : ''}
+                  title={t.kpiAvailableCash}
+                  value={formatMoney(cash.current)}
+                  privacyPct={cash.pct}
+                  subtitle={cash.change != null ? t.kpiVsPrevMonth(formatChangeAbs(cash.change)) : null}
+                  trend={cash.change ?? 0}
+                  icon="💶"
+                />
               )}
             </>
           )}
