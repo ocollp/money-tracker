@@ -1,10 +1,9 @@
 import { SHEET_AUTH_ERRORS } from './sheetsApi';
 
 async function call(appJwt, apiUrl, path, init = {}) {
-  const res = await fetch(`${apiUrl}/trades/${path}`, {
-    ...init,
-    headers: { Authorization: `Bearer ${appJwt}`, 'Content-Type': 'application/json', ...(init.headers || {}) },
-  });
+  // Only declare JSON when there is a body: the API rejects an empty body sent as application/json (e.g. DELETE).
+  const headers = { Authorization: `Bearer ${appJwt}`, ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...(init.headers || {}) };
+  const res = await fetch(`${apiUrl}/trades/${path}`, { ...init, headers });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401) {
