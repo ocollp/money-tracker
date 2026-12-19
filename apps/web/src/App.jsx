@@ -708,7 +708,6 @@ export default function App() {
                       : t.kpiVsPrevMonth(formatChangeAbs(tradingMonth.change))
                   }
                   trend={tradingMonth.change}
-                  detail={t.kpiTradingCount(tradingMonth.count)}
                   icon={
                     <button
                       type="button"

@@ -64,7 +64,6 @@ export const t = {
   kpiVsPrevMonth: (pct) => `${pct} respecte al mes anterior`,
   kpiTrading: "Trading",
   kpiTradingAdd: "Afegir trade",
-  kpiTradingCount: (n) => (n === 1 ? "1 operació" : `${n} operacions`),
   kpiPatrimonyBreakdown: ({ liquid, travel, housing }) => {
     const parts = [
       `${liquid} diners`,
