@@ -719,7 +719,7 @@ export default function App() {
                       className="relative h-full w-full rounded-lg active:scale-[0.92] transition"
                     >
                       <img src={tradeRepublicLogo} alt="" className="h-full w-full rounded-lg" />
-                      <span aria-hidden className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-slate-950 ring-2 ring-[#0b1018]">
+                      <span aria-hidden className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-slate-950 ring-2 ring-[#0b1018]">
                         <svg className="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={4} strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
                       </span>
                     </button>
