@@ -21,9 +21,10 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  // Typing or pasting a minus sign ("-3,61") switches to Pèrdua; the field itself keeps the amount without sign.
+  // Typing or pasting "-3,61" switches to Pèrdua and "+19,13" to Guany; the field itself keeps the amount without sign.
   const onProfitChange = (v) => {
     if (/[-−–]/.test(v)) setIsLoss(true);
+    else if (v.includes('+')) setIsLoss(false);
     setProfit(v.replace(/[-−–+]/g, ''));
   };
 
@@ -143,7 +144,7 @@ export default function TradeFormModal({ recentAssets, onSave, onClose }) {
             </div>
             <div className="relative flex-1 min-w-0">
               <span aria-hidden className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] font-semibold ${isLoss ? 'text-negative' : 'text-positive'}`}>{isLoss ? '−' : '+'}</span>
-              <input id="trade-profit" className={`${field} pl-8`} inputMode="decimal" enterKeyHint="done" placeholder="19,13 €" value={profit} onChange={(e) => onProfitChange(e.target.value)} aria-describedby="trade-profit-hint" />
+              <input id="trade-profit" className={`${field} pl-8 font-semibold ${profit.trim() ? (isLoss ? '!text-negative' : '!text-positive') : ''}`} inputMode="decimal" enterKeyHint="done" placeholder="19,13 €" value={profit} onChange={(e) => onProfitChange(e.target.value)} aria-describedby="trade-profit-hint" />
             </div>
           </div>
           <p id="trade-profit-hint" className={`mt-1.5 text-[11px] ${typedPct ? 'text-negative font-medium' : 'text-text-secondary/70'}`}>
