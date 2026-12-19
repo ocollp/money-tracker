@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { tradesSummary } from '../../lib/trades.js';
 import { downloadTradesExcel } from '../../lib/tradesExcel.js';
 import { usePrivacy } from '../../context/PrivacyContext.jsx';
@@ -39,10 +39,26 @@ export default function TradesPage({ tradesState, onBack, onAddTrade }) {
     }
   }, [trades]);
 
+  // Swipe right (like going back in an iPhone app) returns to Finances personals. Charts keep their own touch.
+  const touchStart = useRef(null);
+  const onTouchStart = (e) => {
+    const t = e.touches[0];
+    touchStart.current = e.target.closest?.('.recharts-wrapper') ? null : { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = Math.abs(t.clientY - start.y);
+    if (dx > 80 && dy < dx * 0.5) onBack();
+  };
+
   const btn = 'glass-btn flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-text-primary active:scale-[0.97] disabled:opacity-40';
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <button type="button" onClick={onBack} className="-ml-1 inline-flex items-center gap-1 rounded-lg px-1 py-1 text-sm text-text-secondary hover:text-text-primary">
         <BackIcon />Finances personals
       </button>
