@@ -186,6 +186,9 @@ export const t = {
   settingsNoApi:
     "Sense VITE_API_URL: aquests valors venen del teu .env (arrel del repositori o apps/web/) o del desplegament. Edita'l i reinicia el servidor de desenvolupament per aplicar canvis.",
   sectionProfiles: "Perfils",
+  sectionNav: "Seccions",
+  sectionFinances: "Finances",
+  sectionTrades: "Trades",
   sectionSheets: "Google Sheets",
   sectionMortgage: "Hipoteca",
   sectionOther: "Altres",

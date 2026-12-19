@@ -48,6 +48,8 @@ export default function SideDrawer({
   passkey,
   demo = false,
   onToggleDemo,
+  activeSection,
+  onSelectSection,
 }) {
   const touchStart = useRef({ x: 0, y: 0 });
 
@@ -139,6 +141,42 @@ export default function SideDrawer({
     );
   };
 
+  const sectionNav = (isCollapsed) => {
+    if (!onSelectSection) return null;
+    const items = [
+      { id: 'finances', icon: '💰', label: t.sectionFinances ?? 'Finances' },
+      { id: 'trades', icon: '📈', label: t.sectionTrades ?? 'Trades' },
+    ];
+    return (
+      <div className={`border-b border-white/[0.06] ${isCollapsed ? 'px-2 py-3' : 'px-3 py-3'}`}>
+        {!isCollapsed && (
+          <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-text-secondary/40">
+            {t.sectionNav ?? 'Seccions'}
+          </p>
+        )}
+        <div className="space-y-0.5">
+          {items.map((it) => (
+            <button
+              key={it.id}
+              type="button"
+              onClick={() => onSelectSection(it.id)}
+              title={isCollapsed ? it.label : undefined}
+              aria-current={activeSection === it.id ? 'page' : undefined}
+              className={`w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200 ${isCollapsed ? 'justify-center px-1 py-2' : 'gap-3 px-3 py-2.5'} ${
+                activeSection === it.id
+                  ? 'bg-brand/12 text-brand shadow-sm shadow-brand/5'
+                  : 'text-text-secondary hover:bg-white/[0.04] hover:text-text-primary'
+              }`}
+            >
+              <span className={isCollapsed ? 'text-xl' : 'text-lg'}>{it.icon}</span>
+              {!isCollapsed && <span>{it.label}</span>}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   const desktopSidebar = (
     <aside
       className="hidden sm:flex fixed top-0 left-0 bottom-0 z-30 glass-sidebar flex-col transition-all duration-300 ease-in-out"
@@ -146,6 +184,7 @@ export default function SideDrawer({
     >
       {userSection(collapsed)}
       {profileSection(collapsed, onSwitchProfile)}
+      {sectionNav(collapsed)}
 
       <div className={`flex-1 ${collapsed ? 'px-2' : 'px-3'}`} />
 
@@ -215,6 +254,7 @@ export default function SideDrawer({
       >
         {userSection(false, 'mb-1')}
         {profileSection(false, (id) => menuAction(() => onSwitchProfile(id))())}
+        {sectionNav(false)}
 
         <div className="flex-1 px-3" />
 

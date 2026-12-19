@@ -1,0 +1,134 @@
+import { useEffect, useMemo, useState } from 'react';
+import { TRADE_TYPES, newTradeId, pnlOf, pctOf, toIsoDate } from '../../lib/trades.js';
+import { formatEur, formatPctSigned, toneOf } from './tradeFormat.js';
+
+const parseNum = (s) => {
+  const n = Number(String(s).replace(',', '.'));
+  return String(s).trim() === '' || Number.isNaN(n) ? null : n;
+};
+
+export default function TradeFormModal({ knownAssets, onSave, onClose }) {
+  const [asset, setAsset] = useState('');
+  const [type, setType] = useState('Long');
+  const [closeDate, setCloseDate] = useState(() => toIsoDate(new Date()));
+  const [invested, setInvested] = useState('');
+  const [received, setReceived] = useState('');
+  const [notes, setNotes] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const inv = parseNum(invested);
+  const rec = parseNum(received);
+  const preview = useMemo(() => {
+    if (inv == null || rec == null || inv <= 0) return null;
+    const t = { invested: inv, received: rec };
+    return { pnl: pnlOf(t), pct: pctOf(t) };
+  }, [inv, rec]);
+
+  const valid = asset.trim() && closeDate && inv > 0 && rec != null && rec >= 0;
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!valid || saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await onSave({ id: newTradeId(), asset: asset.trim(), type, closeDate, invested: inv, received: rec, notes: notes.trim() });
+      onClose();
+    } catch (err) {
+      setError(err.message || 'No s\'ha pogut desar');
+      setSaving(false);
+    }
+  };
+
+  const label = 'block text-xs font-medium text-text-secondary mb-1.5';
+  const field = 'w-full rounded-xl bg-white/[0.05] border border-white/[0.12] px-3.5 py-2.5 text-[15px] text-text-primary placeholder:text-text-secondary/50 outline-none focus:border-brand/60 focus:bg-white/[0.08] transition-colors [color-scheme:dark]';
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center glass-overlay" onClick={onClose}>
+      <form
+        onSubmit={submit}
+        onClick={(e) => e.stopPropagation()}
+        className="glass-card w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-b-none sm:rounded-b-[1.25rem] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] space-y-4"
+        aria-label="Nova operació"
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold">Nova operació tancada</h2>
+          <button type="button" onClick={onClose} className="min-h-10 min-w-10 -mr-2 rounded-lg text-text-secondary hover:text-text-primary" aria-label="Tancar">✕</button>
+        </div>
+
+        <div>
+          <label className={label} htmlFor="trade-asset">Actiu</label>
+          <input id="trade-asset" className={field} list="trade-assets" placeholder="Amazon, Nvidia, MSCI World…" value={asset} onChange={(e) => setAsset(e.target.value)} autoFocus autoComplete="off" />
+          <datalist id="trade-assets">{knownAssets.map((a) => <option key={a} value={a} />)}</datalist>
+        </div>
+
+        <div>
+          <span className={label}>Tipus</span>
+          <div className="glass-segmented" role="radiogroup" aria-label="Tipus">
+            {TRADE_TYPES.map((tp) => (
+              <button
+                key={tp}
+                type="button"
+                role="radio"
+                aria-checked={type === tp}
+                onClick={() => setType(tp)}
+                className={`glass-segmented-item flex-1 px-2.5 py-1.5 text-xs font-medium ${type === tp ? 'glass-segmented-item-active' : ''}`}
+              >
+                {tp}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className={label} htmlFor="trade-date">Data de venda</label>
+          <input id="trade-date" type="date" className={field} value={closeDate} onChange={(e) => setCloseDate(e.target.value)} />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className={label} htmlFor="trade-invested">Invertit (€)</label>
+            <input id="trade-invested" className={field} inputMode="decimal" placeholder="250" value={invested} onChange={(e) => setInvested(e.target.value)} />
+          </div>
+          <div>
+            <label className={label} htmlFor="trade-received">Recuperat en vendre (€)</label>
+            <input id="trade-received" className={field} inputMode="decimal" placeholder="280" value={received} onChange={(e) => setReceived(e.target.value)} />
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-white/[0.04] border border-white/[0.08] px-4 py-3 flex items-baseline justify-between" aria-live="polite">
+          <span className="text-xs text-text-secondary">Resultat</span>
+          {preview ? (
+            <span className={`text-lg font-semibold tabular-nums ${toneOf(preview.pnl)}`}>
+              {formatEur(preview.pnl, { sign: true })} <span className="text-sm font-medium">({formatPctSigned(preview.pct)})</span>
+            </span>
+          ) : (
+            <span className="text-sm text-text-secondary/60">Omple invertit i recuperat</span>
+          )}
+        </div>
+
+        <div>
+          <label className={label} htmlFor="trade-notes">Notes (opcional)</label>
+          <input id="trade-notes" className={field} placeholder="Per què vaig entrar / sortir…" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        </div>
+
+        {error ? <p className="text-negative text-xs">{error}</p> : null}
+
+        <button
+          type="submit"
+          disabled={!valid || saving}
+          className="w-full rounded-xl bg-brand/90 hover:bg-brand text-slate-950 font-semibold py-3 transition-all active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100"
+        >
+          {saving ? 'Desant…' : 'Desar operació'}
+        </button>
+      </form>
+    </div>
+  );
+}

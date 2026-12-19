@@ -33,6 +33,7 @@ export default defineConfig(({ mode }) => {
         '/auth': { target: 'http://127.0.0.1:3001', changeOrigin: true },
         '/me': { target: 'http://127.0.0.1:3001', changeOrigin: true },
         '/sheets': { target: 'http://127.0.0.1:3001', changeOrigin: true },
+        '/trades': { target: 'http://127.0.0.1:3001', changeOrigin: true },
         '/health': { target: 'http://127.0.0.1:3001', changeOrigin: true },
       },
     },
