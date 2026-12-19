@@ -172,7 +172,7 @@ export function buildDemoTrades(now = new Date()) {
       id: `demo-${i}`,
       closeDate: toIsoDate(d),
       asset,
-      type: i % 4 === 3 ? 'Short' : 'Long',
+      type: ['Acció', 'Long', 'Acció', 'Short'][i % 4],
       invested,
       received: round2(invested * (1 + pct / 100)),
       notes: '',
