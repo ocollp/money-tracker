@@ -1,6 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { tradesSummary } from '../../lib/trades.js';
-import { downloadTradesExcel } from '../../lib/tradesExcel.js';
 import { usePrivacy } from '../../context/PrivacyContext.jsx';
 import tradeRepublicLogo from '../../assets/logos/trade-republic.png';
 import TradesCharts from './TradesCharts.jsx';
@@ -19,7 +18,6 @@ function Stat({ label, value, tone, hint, blur }) {
 
 const ICON = 'w-5 h-5 shrink-0';
 const PlusIcon = () => <svg className={ICON} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>;
-const DownloadIcon = () => <svg className={ICON} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" /></svg>;
 
 const BackIcon = () => <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>;
 
@@ -27,17 +25,7 @@ const BackIcon = () => <svg className="w-4 h-4 shrink-0" fill="none" stroke="cur
 export default function TradesPage({ tradesState, onBack, onAddTrade }) {
   const { hideMoney } = usePrivacy();
   const { trades, loading, error, reload, remove } = tradesState;
-  const [exporting, setExporting] = useState(false);
   const summary = useMemo(() => tradesSummary(trades), [trades]);
-
-  const exportExcel = useCallback(async () => {
-    setExporting(true);
-    try {
-      await downloadTradesExcel(trades, `trades-${new Date().toISOString().slice(0, 10)}.xlsx`);
-    } finally {
-      setExporting(false);
-    }
-  }, [trades]);
 
   // Swipe right (like going back in an iPhone app) returns to Finances personals. Charts keep their own touch.
   const touchStart = useRef(null);
@@ -67,12 +55,9 @@ export default function TradesPage({ tradesState, onBack, onAddTrade }) {
           <h2 className="flex items-center gap-2 text-lg sm:text-2xl font-bold tracking-tight"><img src={tradeRepublicLogo} alt="" className="h-6 w-6 sm:h-8 sm:w-8 rounded-md sm:rounded-lg" />Trading</h2>
           <p className="text-sm text-text-secondary">Operacions tancades i el que has guanyat amb cada una.</p>
         </div>
-        <div className="grid grid-cols-2 sm:flex gap-2">
-          <button type="button" onClick={onAddTrade} className={`${btn} !bg-brand/90 hover:!bg-brand !text-slate-950 !border-transparent font-semibold`}>
+        <div className="flex gap-2">
+          <button type="button" onClick={onAddTrade} className={`${btn} w-full sm:w-auto !bg-brand/90 hover:!bg-brand !text-slate-950 !border-transparent font-semibold`}>
             <PlusIcon /><span>Nova operació</span>
-          </button>
-          <button type="button" onClick={exportExcel} disabled={!trades.length || exporting} className={btn}>
-            <DownloadIcon /><span>Excel</span>
           </button>
         </div>
       </div>
