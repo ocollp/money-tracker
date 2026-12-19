@@ -16,13 +16,11 @@ function Stat({ label, value, tone, hint, blur }) {
   );
 }
 
-const ICON = 'w-5 h-5 shrink-0';
-const PlusIcon = () => <svg className={ICON} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>;
 
 const BackIcon = () => <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>;
 
 /** Full trading view, opened from the Trading card on the dashboard. Data comes from App (useTrades). */
-export default function TradesPage({ tradesState, onBack, onAddTrade }) {
+export default function TradesPage({ tradesState, onBack }) {
   const { hideMoney } = usePrivacy();
   const { trades, loading, error, reload, remove } = tradesState;
   const summary = useMemo(() => tradesSummary(trades), [trades]);
@@ -43,23 +41,14 @@ export default function TradesPage({ tradesState, onBack, onAddTrade }) {
     if (dx > 80 && dy < dx * 0.5) onBack();
   };
 
-  const btn = 'glass-btn flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-text-primary active:scale-[0.97] disabled:opacity-40';
-
   return (
     <div className="space-y-4 sm:space-y-6" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <button type="button" onClick={onBack} className="-ml-1 inline-flex items-center gap-1 rounded-lg px-1 py-1 text-sm text-text-secondary hover:text-text-primary">
         <BackIcon />Finances personals
       </button>
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div>
-          <h2 className="flex items-center gap-2 text-lg sm:text-2xl font-bold tracking-tight"><img src={tradeRepublicLogo} alt="" className="h-6 w-6 sm:h-8 sm:w-8 rounded-md sm:rounded-lg" />Trading</h2>
-          <p className="text-sm text-text-secondary">Operacions tancades i el que has guanyat amb cada una.</p>
-        </div>
-        <div className="flex gap-2">
-          <button type="button" onClick={onAddTrade} className={`${btn} w-full sm:w-auto !bg-brand/90 hover:!bg-brand !text-slate-950 !border-transparent font-semibold`}>
-            <PlusIcon /><span>Nova operació</span>
-          </button>
-        </div>
+      <div>
+        <h2 className="flex items-center gap-2 text-lg sm:text-2xl font-bold tracking-tight"><img src={tradeRepublicLogo} alt="" className="h-6 w-6 sm:h-8 sm:w-8 rounded-md sm:rounded-lg" />Trading</h2>
+        <p className="text-sm text-text-secondary">Operacions tancades i el que has guanyat amb cada una.</p>
       </div>
 
       {error ? (
@@ -75,7 +64,7 @@ export default function TradesPage({ tradesState, onBack, onAddTrade }) {
         <div className="glass-card p-8 text-center space-y-3">
           <p className="text-3xl">📈</p>
           <p className="font-medium">Encara no hi ha cap operació</p>
-          <p className="text-sm text-text-secondary">Quan tanquis un long, un short o vengues una acció, apunta-ho amb «Nova operació».</p>
+          <p className="text-sm text-text-secondary">Quan tanquis un long, un short o vengues una acció, apunta-ho amb el + del logo de Trading, a Finances personals.</p>
         </div>
       ) : (
         <>

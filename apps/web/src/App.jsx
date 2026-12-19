@@ -589,7 +589,7 @@ export default function App() {
       {activeSection === 'trades' ? (
         <main className="mx-auto px-3 sm:px-6 lg:px-10 py-4 sm:py-6 flex-1 w-full">
           <Suspense fallback={<div className="glass-card h-40 skeleton-shimmer" />}>
-            <TradesPage tradesState={tradesState} onBack={closeTrades} onAddTrade={openTradeForm} />
+            <TradesPage tradesState={tradesState} onBack={closeTrades} />
           </Suspense>
         </main>
       ) : (
