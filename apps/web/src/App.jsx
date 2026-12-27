@@ -43,6 +43,7 @@ import MilestonesCard from './components/MilestonesCard';
 import CarGoal from './components/CarGoal';
 import DemoCarGoal from './components/DemoCarGoal.jsx';
 import SavingsGoal from './components/SavingsGoal.jsx';
+import SofaGoal from './components/SofaGoal.jsx';
 import MortgageCard from './components/MortgageCard';
 import DashboardLoadingShell from './components/DashboardLoadingShell';
 import DashboardHeader from './components/DashboardHeader';
@@ -780,6 +781,7 @@ export default function App() {
                 showWealthGoals={effectiveProfile === PROFILE_PRIMARY_ID}
                 savingsGoal={demo ? null : <SavingsGoal profiles={effectiveProfiles} profile={effectiveProfile} months={stats.months} appJwt={appJwt} accessToken={accessToken} />}
                 carGoal={demo ? <DemoCarGoal /> : <CarGoal profiles={effectiveProfiles} profile={effectiveProfile} months={stats.months} appJwt={appJwt} accessToken={accessToken} />}
+                sofaGoal={<SofaGoal months={stats.months} />}
               />
             </div>
           ) : null}

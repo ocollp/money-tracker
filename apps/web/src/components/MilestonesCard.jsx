@@ -66,7 +66,7 @@ function MilestoneRow({ name, target, progress, theme, t }) {
   );
 }
 
-function MilestonesCard({ liquidCurrent, patrimonyCurrent, showWealthGoals = true, savingsGoal, carGoal }) {
+function MilestonesCard({ liquidCurrent, patrimonyCurrent, showWealthGoals = true, savingsGoal, carGoal, sofaGoal }) {
   const { t } = useI18n();
   const liquid = buildMilestoneProgress(liquidCurrent, MILESTONE_LIQUID_TARGET);
   const patrimony = buildMilestoneProgress(patrimonyCurrent, MILESTONE_PATRIMONY_TARGET);
@@ -95,6 +95,7 @@ function MilestonesCard({ liquidCurrent, patrimonyCurrent, showWealthGoals = tru
         </>}
         {savingsGoal}
         {carGoal}
+        {sofaGoal}
       </div>
     </div>
   );
