@@ -10,8 +10,13 @@ export const SPREADSHEET_ID_3 = import.meta.env.VITE_SPREADSHEET_ID_3 || '';
 /** Separate sheet for closed trades (never the finances sheet). */
 export const TRADES_SPREADSHEET_ID = (import.meta.env.VITE_TRADES_SPREADSHEET_ID || '').trim();
 export const SHEET_RANGE = 'A:I';
-export const SCOPES =
-  'https://www.googleapis.com/auth/spreadsheets openid email profile https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email';
+// With VITE_SHEETS_SERVICE_ACCOUNT=true the API reads the sheets with its own service
+// account, so login asks only for name and email and Google shows no warning.
+export const SHEETS_VIA_SERVICE_ACCOUNT = HAS_BACKEND && import.meta.env.VITE_SHEETS_SERVICE_ACCOUNT === 'true';
+const BASE_SCOPES = 'openid email profile https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email';
+export const SCOPES = SHEETS_VIA_SERVICE_ACCOUNT
+  ? BASE_SCOPES
+  : `https://www.googleapis.com/auth/spreadsheets ${BASE_SCOPES}`;
 
 export const PROFILE_PRIMARY_ID = 'primary';
 export const PROFILE_SECONDARY_ID = 'secondary';

@@ -1,5 +1,5 @@
 import { getDb } from '../db.js';
-import { getValidAccessToken } from '../lib/googleTokens.js';
+import { getSheetsAccessToken } from '../lib/sheetsToken.js';
 
 const SHEET_RANGE = 'A:I';
 const SHEET_CACHE_TTL_MS = 45 * 1000;
@@ -39,6 +39,17 @@ async function getUser(googleSub) {
   return db.collection('users').findOne({ googleSub });
 }
 
+function sendTokenError(request, reply, e) {
+  if (e?.code === 'sheets_forbidden') {
+    return reply.code(403).send({ error: 'sheets_forbidden', message: 'This account cannot use the sheets' });
+  }
+  if (e?.code === 'google_token_expired') {
+    return reply.code(401).send({ error: 'google_token_expired', message: 'Re-login required' });
+  }
+  request.log.error(e, 'sheets access token');
+  return reply.code(502).send({ error: 'sheets_auth_error', message: 'Could not get access to Google Sheets' });
+}
+
 export async function sheetsRoutes(fastify) {
   fastify.get(
     '/:spreadsheetId',
@@ -52,10 +63,9 @@ export async function sheetsRoutes(fastify) {
 
       let accessToken;
       try {
-        accessToken = await getValidAccessToken(user, db);
+        accessToken = await getSheetsAccessToken(user, db, request.params.spreadsheetId);
       } catch (e) {
-        request.log.warn(e, 'google token refresh');
-        return reply.code(401).send({ error: 'google_token_expired', message: 'Re-login required' });
+        return sendTokenError(request, reply, e);
       }
 
       const { spreadsheetId } = request.params;
@@ -97,7 +107,7 @@ export async function sheetsRoutes(fastify) {
 
       let accessToken;
       try {
-        accessToken = await getValidAccessToken(user, db);
+        accessToken = await getSheetsAccessToken(user, db, request.params.spreadsheetId);
       } catch {
         return { ok: false };
       }
@@ -129,10 +139,9 @@ export async function sheetsRoutes(fastify) {
 
       let accessToken;
       try {
-        accessToken = await getValidAccessToken(user, db);
+        accessToken = await getSheetsAccessToken(user, db, request.params.spreadsheetId);
       } catch (e) {
-        request.log.warn(e, 'google token refresh');
-        return reply.code(401).send({ error: 'google_token_expired', message: 'Re-login required' });
+        return sendTokenError(request, reply, e);
       }
 
       // Compact sheet layout: Fecha, Cash/Inversión, Categoria, Entidad, Cantidad

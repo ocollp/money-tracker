@@ -1,5 +1,5 @@
 import { getDb } from '../db.js';
-import { getValidAccessToken } from '../lib/googleTokens.js';
+import { getSheetsAccessToken } from '../lib/sheetsToken.js';
 import { TRADES_HEADER, TRADES_RANGE, rowsToTrades, sanitizeTrade, tradeToRow } from '../lib/tradesSheet.js';
 
 const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
@@ -11,10 +11,16 @@ async function googleTokenOrReply(request, reply) {
   const user = await db.collection('users').findOne({ googleSub: request.googleSub });
   if (!user) { reply.code(404).send({ error: 'user_not_found' }); return null; }
   try {
-    return await getValidAccessToken(user, db);
+    return await getSheetsAccessToken(user, db, request.params.spreadsheetId);
   } catch (e) {
-    request.log.warn(e, 'google token refresh');
-    reply.code(401).send({ error: 'google_token_expired', message: 'Re-login required' });
+    if (e?.code === 'sheets_forbidden') {
+      reply.code(403).send({ error: 'sheets_forbidden', message: 'This account cannot use the sheets' });
+    } else if (e?.code === 'google_token_expired') {
+      reply.code(401).send({ error: 'google_token_expired', message: 'Re-login required' });
+    } else {
+      request.log.error(e, 'sheets access token');
+      reply.code(502).send({ error: 'sheets_auth_error', message: 'Could not get access to Google Sheets' });
+    }
     return null;
   }
 }
