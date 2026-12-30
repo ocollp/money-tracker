@@ -93,8 +93,8 @@ function MilestonesCard({ liquidCurrent, patrimonyCurrent, showWealthGoals = tru
           t={t}
         />
         </>}
-        {savingsGoal}
         {carGoal}
+        {savingsGoal}
         {sofaGoal}
       </div>
     </div>
