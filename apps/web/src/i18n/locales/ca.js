@@ -99,8 +99,6 @@ export const t = {
   patternsMonthDown: (n) => `${n}↓`,
   patternsYearMonthsAria: (year) => `Mesos de ${year}`,
   milestonesTitle: "Objectius",
-  milestonesCarName: "Cotxe",
-  milestonesCarPending: "Import pendent de definir",
   milestonesLiquidName: "Diners i inversions",
   milestonesPatrimonyName: "Patrimoni total",
   milestonesRemaining: (amount) => `Queden ${amount}`,
@@ -237,9 +235,9 @@ export const t = {
     `Comparteix el full amb el compte amb què entraràs a l'app${
       email ? ` (${email})` : ""
     }, com a lector com a mínim.`,
-  noSheetStep3: "Afegeix al .env (arrel del repositori o apps/web/.env):",
-  noSheetStep3Restart: "Després atura i torna a arrencar npm run dev.",
-  noSheetEnvLine: "VITE_SPREADSHEET_ID=el_teu_ID",
+  noSheetStep3: "Afegeix l'ID a PRIVATE_CONFIG, a les variables del servidor de l'API:",
+  noSheetStep3Restart: "Després reinicia l'API.",
+  noSheetEnvLine: '"spreadsheetId": "el_teu_ID"',
   noSheetFixApi:
     "Si l'ID al servidor és incorrecte, pots corregir-lo al perfil (sense tocar el .env local):",
   noSheetSaveApi:

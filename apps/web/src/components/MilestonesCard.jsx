@@ -3,11 +3,8 @@ import { formatMoney, formatPercent } from '../utils/formatters';
 import { useI18n } from '../i18n/I18nContext.jsx';
 import { usePrivacy } from '../context/PrivacyContext.jsx';
 import { DASHBOARD_SECTION_CARD, DASHBOARD_SECTION_TITLE } from '../lib/dashboardSectionStyles.js';
-import {
-  buildMilestoneProgress,
-  MILESTONE_LIQUID_TARGET,
-  MILESTONE_PATRIMONY_TARGET,
-} from '../lib/milestones.js';
+import { buildMilestoneProgress } from '../lib/milestones.js';
+import { getGoals } from '../lib/privateConfig.js';
 
 const THEMES = {
   liquid: { icon: '💰' },
@@ -66,28 +63,29 @@ function MilestoneRow({ name, target, progress, theme, t }) {
   );
 }
 
-function MilestonesCard({ liquidCurrent, patrimonyCurrent, showWealthGoals = true, savingsGoal, carGoal, sofaGoal }) {
+function MilestonesCard({ liquidCurrent, patrimonyCurrent, showWealthGoals = true, savingsGoal, carGoal, sharedGoal }) {
   const { t } = useI18n();
-  const liquid = buildMilestoneProgress(liquidCurrent, MILESTONE_LIQUID_TARGET);
-  const patrimony = buildMilestoneProgress(patrimonyCurrent, MILESTONE_PATRIMONY_TARGET);
+  const { liquidTarget, patrimonyTarget } = getGoals();
+  const liquid = buildMilestoneProgress(liquidCurrent, liquidTarget);
+  const patrimony = buildMilestoneProgress(patrimonyCurrent, patrimonyTarget);
 
   return (
     <div className={`h-full ${DASHBOARD_SECTION_CARD}`}>
       <h3 className={`${DASHBOARD_SECTION_TITLE} text-base mb-2.5`}>{t.milestonesTitle}</h3>
       <div className="space-y-4">
-        {showWealthGoals && <>
+        {showWealthGoals && liquidTarget > 0 && <>
         <MilestoneRow
           name={t.milestonesLiquidName}
-          target={MILESTONE_LIQUID_TARGET}
+          target={liquidTarget}
           progress={liquid}
           theme="liquid"
           t={t}
         />
         </>}
-        {showWealthGoals && <>
+        {showWealthGoals && patrimonyTarget > 0 && <>
         <MilestoneRow
           name={t.milestonesPatrimonyName}
-          target={MILESTONE_PATRIMONY_TARGET}
+          target={patrimonyTarget}
           progress={patrimony}
           theme="patrimony"
           t={t}
@@ -95,7 +93,7 @@ function MilestonesCard({ liquidCurrent, patrimonyCurrent, showWealthGoals = tru
         </>}
         {carGoal}
         {savingsGoal}
-        {sofaGoal}
+        {sharedGoal}
       </div>
     </div>
   );

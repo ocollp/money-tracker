@@ -19,16 +19,13 @@ import {
   isDemoActive,
 } from './lib/demoMode.js';
 import {
-  PROFILE_EMAILS,
   PROFILE_PRIMARY_ID,
   PROFILE_SECONDARY_ID,
   PROFILE_TERTIARY_ID,
-  SPREADSHEET_ID_2,
-  SPREADSHEET_ID_3,
   API_URL,
   HAS_BACKEND,
-  TRADES_SPREADSHEET_ID,
 } from './config';
+import { getPrivateConfig } from './lib/privateConfig.js';
 import { SHEET_AUTH_ERRORS } from './services/sheetsApi';
 import { usePasskey } from './hooks/usePasskey.js';
 import SideDrawer, { useSidebarLayout } from './components/SideDrawer';
@@ -43,7 +40,7 @@ import MilestonesCard from './components/MilestonesCard';
 import CarGoal from './components/CarGoal';
 import DemoCarGoal from './components/DemoCarGoal.jsx';
 import SavingsGoal from './components/SavingsGoal.jsx';
-import SofaGoal from './components/SofaGoal.jsx';
+import SharedGoal from './components/SharedGoal.jsx';
 import MortgageCard from './components/MortgageCard';
 import DashboardLoadingShell from './components/DashboardLoadingShell';
 import DashboardHeader from './components/DashboardHeader';
@@ -65,8 +62,8 @@ const PROFILE_KEY = 'mt_profile';
 
 function normalizeStoredProfileId(saved) {
   if (!saved) return null;
-  if (saved === PROFILE_PRIMARY_ID || saved === 'perfil1') return PROFILE_PRIMARY_ID;
-  if (saved === PROFILE_SECONDARY_ID || saved === 'perfil2') return PROFILE_SECONDARY_ID;
+  if (saved === PROFILE_PRIMARY_ID) return PROFILE_PRIMARY_ID;
+  if (saved === PROFILE_SECONDARY_ID) return PROFILE_SECONDARY_ID;
   if (saved === PROFILE_TERTIARY_ID) return PROFILE_TERTIARY_ID;
   return null;
 }
@@ -74,10 +71,7 @@ function normalizeStoredProfileId(saved) {
 function getInitialProfile() {
   try {
     const saved = localStorage.getItem(PROFILE_KEY);
-    const id = normalizeStoredProfileId(saved);
-    if (id === PROFILE_TERTIARY_ID && SPREADSHEET_ID_3) return PROFILE_TERTIARY_ID;
-    if (id === PROFILE_SECONDARY_ID && SPREADSHEET_ID_2) return PROFILE_SECONDARY_ID;
-    return PROFILE_PRIMARY_ID;
+    return normalizeStoredProfileId(saved) || PROFILE_PRIMARY_ID;
   } catch {
     return PROFILE_PRIMARY_ID;
   }
@@ -126,7 +120,7 @@ export default function App() {
   // The demo uses invented local data, so it works with or without a login.
   const demo = demoOn;
   const passkey = usePasskey({ onLoginSuccess: loginWithPasskeyResult });
-  const { settings, backendReady, patchSettings, hasApi, apiUser } = useBackendProfile(
+  const { settings, backendReady, patchSettings, hasApi, apiUser, error: settingsError, refreshProfile } = useBackendProfile(
     accessToken,
     appJwt,
     clearAuth,
@@ -140,16 +134,8 @@ export default function App() {
   }, [demo, settings, hasPersistedProfile]);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(PROFILE_KEY);
-      if (raw === 'perfil1') localStorage.setItem(PROFILE_KEY, PROFILE_PRIMARY_ID);
-      if (raw === 'perfil2') localStorage.setItem(PROFILE_KEY, PROFILE_SECONDARY_ID);
-    } catch {}
-  }, []);
-
-  useEffect(() => {
     // The demo has a single profile; keep the real saved profile untouched.
-    if (demo) return;
+    if (demo || !hasPersistedProfile) return;
     if (profile === PROFILE_SECONDARY_ID && !financeConfig.spreadsheetId2) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional sync/reset when inputs change
       setProfile(PROFILE_PRIMARY_ID);
@@ -163,7 +149,7 @@ export default function App() {
         localStorage.setItem(PROFILE_KEY, PROFILE_PRIMARY_ID);
       } catch {}
     }
-  }, [demo, financeConfig.spreadsheetId2, financeConfig.spreadsheetId3, profile]);
+  }, [demo, hasPersistedProfile, financeConfig.spreadsheetId2, financeConfig.spreadsheetId3, profile]);
 
   const {
     sheetAccess,
@@ -282,13 +268,13 @@ export default function App() {
 
   const effectiveUser = apiUser || user;
 
-  // Trading is personal to the primary profile (perfil1) and lives in its own, separate spreadsheet.
-  const tradesEnabled = demo || (HAS_BACKEND && effectiveProfile === PROFILE_PRIMARY_ID && Boolean(TRADES_SPREADSHEET_ID));
+  // Trading is personal to the primary profile and lives in its own, separate spreadsheet.
+  const tradesEnabled = demo || (HAS_BACKEND && effectiveProfile === PROFILE_PRIMARY_ID && Boolean(financeConfig.tradesSpreadsheetId));
   const tradesState = useTrades({
     demo,
     appJwt,
     apiUrl: API_URL,
-    spreadsheetId: tradesEnabled && !demo ? TRADES_SPREADSHEET_ID : '',
+    spreadsheetId: tradesEnabled && !demo ? financeConfig.tradesSpreadsheetId : '',
   });
   const tradingMonth = useMemo(() => monthlyTradingResult(tradesState.trades), [tradesState.trades]);
   const tradeRecentAssets = useMemo(() => recentAssets(tradesState.trades), [tradesState.trades]);
@@ -363,7 +349,7 @@ export default function App() {
     return (
       <Suspense fallback={<DashboardLoadingShell />}>
         <LoginScreen
-          onLogin={() => login(PROFILE_EMAILS[profile])}
+          onLogin={() => login()}
           checkingSession={checkingSession}
           authError={authError}
           passkey={passkey}
@@ -373,7 +359,9 @@ export default function App() {
     );
   }
 
-  if (!demo && user && sheetAccess && !sheetAccess.id1 && !sheetAccess.id2 && !sheetAccess.id3) {
+  // The sheet IDs arrive with the settings, so wait for them before judging access.
+  const waitingForSettings = !demo && HAS_BACKEND && !hasPersistedProfile;
+  if (!demo && !waitingForSettings && user && sheetAccess && !sheetAccess.id1 && !sheetAccess.id2 && !sheetAccess.id3) {
     const primarySid = String(financeConfig.spreadsheetId || '').trim();
     const hasPrimarySheetId = Boolean(primarySid);
     const hasSecondarySheetConfigured = Boolean(String(financeConfig.spreadsheetId2 || '').trim());
@@ -394,18 +382,19 @@ export default function App() {
 
   const needsGoogleReauth = error === SHEET_AUTH_ERRORS.GOOGLE_REAUTH;
 
-  if (error && !stats && !loading) {
+  const loadError = waitingForSettings ? settingsError : (!stats && !loading ? error : null);
+  if (loadError) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="glass-card p-8 text-center max-w-md space-y-4">
           <p className="text-negative text-lg font-medium">{t.errorLoadingData}</p>
           <p className="text-text-secondary text-sm">
-            {needsGoogleReauth ? t.googleReauthRequired : error}
+            {needsGoogleReauth ? t.googleReauthRequired : loadError}
           </p>
           {needsGoogleReauth ? (
             <button
               type="button"
-              onClick={() => reconnectGoogle(PROFILE_EMAILS[profile])}
+              onClick={() => reconnectGoogle(effectiveUser?.email)}
               className="w-full flex items-center justify-center gap-2 bg-white/[0.08] text-text-primary border border-white/[0.1] hover:bg-white/[0.12] text-sm font-medium py-3 px-4 rounded-xl transition-all duration-200 active:scale-[0.97]"
             >
               {t.googleReauthButton}
@@ -413,7 +402,7 @@ export default function App() {
           ) : (
             <button
               type="button"
-              onClick={refresh}
+              onClick={waitingForSettings ? () => { refreshProfile().catch(() => {}); } : refresh}
               className="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-brand transition-all duration-200 underline active:opacity-80"
             >
               <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
@@ -578,7 +567,7 @@ export default function App() {
             <p className="text-sm text-text-secondary">{t.googleReauthRequired}</p>
             <button
               type="button"
-              onClick={() => reconnectGoogle(PROFILE_EMAILS[profile])}
+              onClick={() => reconnectGoogle(effectiveUser?.email)}
               className="shrink-0 text-sm font-medium text-warning hover:text-warning/90 underline underline-offset-2 active:opacity-80"
             >
               {t.googleReauthButton}
@@ -748,7 +737,7 @@ export default function App() {
               value={formatMoney(viewStats.travel.current ?? 0)}
               privacyPct={travelPct}
               trend={travelDelta != null ? travelDelta : 0}
-              icon={demo ? "🐾" : "👥"}
+              icon={demo ? '🐾' : getPrivateConfig().sharedFundEmoji || '👥'}
             >
               <SharedFundAccounts accounts={viewStats.travel.accounts} previousAccounts={viewStats.travel.previousAccounts} />
             </KpiCard>
@@ -779,9 +768,9 @@ export default function App() {
                 liquidCurrent={viewStats.current}
                 patrimonyCurrent={patrimonyForMilestones}
                 showWealthGoals={effectiveProfile === PROFILE_PRIMARY_ID}
-                savingsGoal={demo ? null : <SavingsGoal profiles={effectiveProfiles} profile={effectiveProfile} months={stats.months} appJwt={appJwt} accessToken={accessToken} />}
-                carGoal={demo ? <DemoCarGoal /> : <CarGoal profiles={effectiveProfiles} profile={effectiveProfile} months={stats.months} appJwt={appJwt} accessToken={accessToken} />}
-                sofaGoal={<SofaGoal months={stats.months} />}
+                savingsGoal={demo ? null : <SavingsGoal profiles={effectiveProfiles} profile={effectiveProfile} labels={financeConfig.profileLabels} months={stats.months} appJwt={appJwt} accessToken={accessToken} />}
+                carGoal={demo ? <DemoCarGoal /> : <CarGoal profiles={effectiveProfiles} profile={effectiveProfile} labels={financeConfig.profileLabels} months={stats.months} appJwt={appJwt} accessToken={accessToken} />}
+                sharedGoal={<SharedGoal months={stats.months} />}
               />
             </div>
           ) : null}

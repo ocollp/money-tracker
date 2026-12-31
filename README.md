@@ -22,13 +22,10 @@ Personal finance dashboard: net worth over time, monthly changes, burn rate, run
 
    Edit your `.env` (root or `apps/web/`) with:
    - `VITE_GOOGLE_CLIENT_ID` — Google OAuth client ID (Web application)
-   - `VITE_SPREADSHEET_ID` — ID of the first Google Sheet (primary profile)
-   - `VITE_SPREADSHEET_ID_2` — (optional) ID of a second Sheet (secondary profile). If set, a profile switcher appears next to the title.
-   - Optional: `VITE_PROFILE_PRIMARY_LABEL`, `VITE_PROFILE_SECONDARY_LABEL`, `VITE_PROFILE_PRIMARY_EMOJI`, `VITE_PROFILE_SECONDARY_EMOJI` — customize switcher text and icons. Internal profile IDs are `primary` and `secondary` for future API-driven config.
-   - Optional (mortgage card): `VITE_MORTGAGE_END_YEAR` and `VITE_MORTGAGE_END_MONTH` (remaining months are computed automatically), plus `VITE_MORTGAGE_MONTHLY_PAYMENT`, `VITE_OWNERSHIP_SHARE`
-   - Optional: `VITE_API_URL` — base URL of the API (e.g. `http://localhost:3001`). When set, after Google login the app exchanges the Google token for an app JWT and can load/save profile settings from MongoDB. If the API has no DB configured, the web app falls back to env-only config.
+   - Nothing personal: every `VITE_*` value ends up in the public JavaScript. Sheet IDs, names, mortgage and goals go in `PRIVATE_CONFIG` on the API (see `apps/api/.env.example`), which sends them only after login to people listed in `SHEETS_ACCESS`.
+   - Optional: `VITE_API_URL` — base URL of the API (e.g. `http://localhost:3001`). When set, after Google login the app exchanges the Google token for an app JWT and can load/save profile settings from MongoDB.
 
-3. **Optional — API + MongoDB** for stored settings:
+3. **API + MongoDB**, needed for real data (the demo works without it):
 
    ```bash
    cp apps/api/.env.example apps/api/.env
@@ -69,10 +66,10 @@ This checks that `.env` / `apps/web/.env` and `public/data.csv` are not staged. 
 
 ## Deploy (e.g. GitHub Pages)
 
-- Add the same env vars as **Repository secrets** (Settings → Secrets and variables → Actions).
+- Add `VITE_GOOGLE_CLIENT_ID` and `VITE_API_URL` as **Repository secrets** (Settings → Secrets and variables → Actions). A secret passed to the build stops being secret.
 - Push to `main`; the workflow builds `apps/web` and deploys. The site will be at `https://<user>.github.io/<repo>/`.
 
-The API (`apps/api`) is not deployed by this workflow; host it separately (Railway, Fly.io, etc.) and set `VITE_API_URL` in your Pages build secrets if you want JWT-backed settings in production.
+The API (`apps/api`) is not deployed by this workflow; host it separately (Railway, Fly.io, etc.) and set `PRIVATE_CONFIG` and `SHEETS_ACCESS` there.
 
 ## Stack
 

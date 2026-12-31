@@ -4,6 +4,7 @@ import { isAllowedGoogleRedirectUri } from '../lib/googleOAuthRedirect.js';
 import { exchangeCodeForTokens } from '../lib/googleTokens.js';
 import { signAppJwt } from '../lib/jwt.js';
 import { defaultSettings } from '../lib/userModel.js';
+import { settingsForUser } from '../lib/privateConfig.js';
 
 /** ~50m — implicit flow tokens are ~1h; exact expiry not sent to backend */
 const IMPLICIT_TOKEN_TTL_MS = 50 * 60 * 1000;
@@ -99,7 +100,7 @@ export async function authRoutes(fastify) {
         name: user.name,
         picture: user.picture,
       },
-      settings: user.settings || defaultSettings(),
+      settings: settingsForUser(user),
     };
   });
 
@@ -122,7 +123,7 @@ export async function authRoutes(fastify) {
           name: user.name,
           picture: user.picture,
         },
-        settings: user.settings || defaultSettings(),
+        settings: settingsForUser(user),
       };
     },
   );

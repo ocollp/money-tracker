@@ -6,7 +6,7 @@ import {
 } from '@simplewebauthn/server';
 import { getDb } from '../db.js';
 import { signAppJwt } from '../lib/jwt.js';
-import { defaultSettings } from '../lib/userModel.js';
+import { settingsForUser } from '../lib/privateConfig.js';
 
 const RP_NAME = 'Finances personals';
 
@@ -257,7 +257,7 @@ export async function webauthnRoutes(fastify) {
         name: user.name,
         picture: user.picture,
       },
-      settings: user.settings || defaultSettings(),
+      settings: settingsForUser(user),
     };
   });
 }

@@ -1,33 +1,17 @@
 import {
-  SPREADSHEET_ID,
-  SPREADSHEET_ID_2,
-  SPREADSHEET_ID_3,
   PROFILE_PRIMARY_ID,
   PROFILE_SECONDARY_ID,
   PROFILE_TERTIARY_ID,
   PROFILE_LABELS,
   PROFILE_EMOJIS,
-  MORTGAGE_END_YEAR,
-  MORTGAGE_END_MONTH,
-  MORTGAGE_MONTHLY_PAYMENT,
-  OWNERSHIP_SHARE,
-  ASSUMED_UNEMPLOYMENT,
-  HOUSING_SHEET_FIXED_VALUE,
-  HOUSING_SHEET_FIXED_ENTITY,
 } from '../config.js';
-
-function normalizeProfileEmoji(profileId, emoji) {
-  return profileId === PROFILE_TERTIARY_ID && ['👥', '👥'].includes(emoji)
-    ? '👥'
-    : emoji;
-}
 
 export function buildFinanceConfig(apiSettings) {
   const s = apiSettings || {};
   return {
-    spreadsheetId: (s.spreadsheetId && String(s.spreadsheetId).trim()) || SPREADSHEET_ID,
-    spreadsheetId2: (s.spreadsheetId2 && String(s.spreadsheetId2).trim()) || SPREADSHEET_ID_2,
-    spreadsheetId3: (s.spreadsheetId3 && String(s.spreadsheetId3).trim()) || SPREADSHEET_ID_3,
+    spreadsheetId: (s.spreadsheetId && String(s.spreadsheetId).trim()) || '',
+    spreadsheetId2: (s.spreadsheetId2 && String(s.spreadsheetId2).trim()) || '',
+    spreadsheetId3: (s.spreadsheetId3 && String(s.spreadsheetId3).trim()) || '',
     profileLabels: {
       [PROFILE_PRIMARY_ID]:
         (s.profilePrimaryLabel && String(s.profilePrimaryLabel).trim()) ||
@@ -47,34 +31,32 @@ export function buildFinanceConfig(apiSettings) {
         (s.profileSecondaryEmoji && String(s.profileSecondaryEmoji).trim()) ||
         PROFILE_EMOJIS[PROFILE_SECONDARY_ID],
       [PROFILE_TERTIARY_ID]:
-        normalizeProfileEmoji(
-          PROFILE_TERTIARY_ID,
-          (s.profileTertiaryEmoji && String(s.profileTertiaryEmoji).trim()) ||
+        (s.profileTertiaryEmoji && String(s.profileTertiaryEmoji).trim()) ||
             PROFILE_EMOJIS[PROFILE_TERTIARY_ID],
-        ),
     },
     mortgageEndYear:
       s.mortgageEndYear != null && !Number.isNaN(Number(s.mortgageEndYear))
         ? Number(s.mortgageEndYear)
-        : MORTGAGE_END_YEAR,
+        : null,
     mortgageEndMonth:
       s.mortgageEndMonth != null && !Number.isNaN(Number(s.mortgageEndMonth))
         ? Number(s.mortgageEndMonth)
-        : MORTGAGE_END_MONTH,
+        : null,
     mortgageMonthlyPayment:
       s.mortgageMonthlyPayment != null && !Number.isNaN(Number(s.mortgageMonthlyPayment))
         ? Number(s.mortgageMonthlyPayment)
-        : MORTGAGE_MONTHLY_PAYMENT,
+        : null,
     ownershipShare:
       s.ownershipShare != null && !Number.isNaN(Number(s.ownershipShare))
         ? Number(s.ownershipShare)
-        : OWNERSHIP_SHARE,
+        : null,
     assumedUnemployment:
       s.assumedUnemployment != null && !Number.isNaN(Number(s.assumedUnemployment))
         ? Number(s.assumedUnemployment)
-        : ASSUMED_UNEMPLOYMENT,
-    fixedHousingSheetValue: HOUSING_SHEET_FIXED_VALUE,
-    fixedHousingSheetEntity: HOUSING_SHEET_FIXED_ENTITY,
+        : null,
+    fixedHousingSheetValue: Number(s.fixedHousingValue) || null,
+    fixedHousingSheetEntity: (s.fixedHousingEntity && String(s.fixedHousingEntity).trim()) || 'BBVA',
+    tradesSpreadsheetId: (s.tradesSpreadsheetId && String(s.tradesSpreadsheetId).trim()) || '',
   };
 }
 
@@ -89,7 +71,7 @@ export function applyLocalProfileDisplay(financeConfig, local) {
     }
     const ev = local[emojiKey];
     if (ev != null && String(ev).trim()) {
-      E[key] = normalizeProfileEmoji(key, String(ev).trim());
+      E[key] = String(ev).trim();
     }
   };
   apply(PROFILE_PRIMARY_ID, 'profilePrimaryLabel', 'profilePrimaryEmoji');

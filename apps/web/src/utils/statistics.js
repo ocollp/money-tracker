@@ -1,11 +1,4 @@
-import {
-  MORTGAGE_END_YEAR,
-  MORTGAGE_END_MONTH,
-  MORTGAGE_MONTHLY_PAYMENT,
-  OWNERSHIP_SHARE,
-  ASSUMED_UNEMPLOYMENT,
-  TRAVEL_MONTHLY_SAVING,
-} from '../config.js';
+import { privateNumber } from '../lib/privateConfig.js';
 import { buildAssetClassSeries, buildCategoryGroupedAssetClassSeries } from './assetClassBuckets.js';
 import { ownSharedFund, sharedFundShare } from '../lib/sharedFund.js';
 import { getProfileFeatures, TERTIARY_CATEGORY_BUCKETS } from '../lib/profileConfig.js';
@@ -446,7 +439,7 @@ export function computeStatistics(months, options = {}) {
           total: patrimonyKpiChangeVsPrev,
         };
 
-  const travelMonthlySaving = options.travelMonthlySaving ?? TRAVEL_MONTHLY_SAVING ?? 0;
+  const travelMonthlySaving = options.travelMonthlySaving ?? privateNumber('travelMonthlySaving', 0);
   const myHalfSaving = travelMonthlySaving / 2;
   const travelSpentLastMonth = Math.max(0, (prevTravelFund + myHalfSaving) - latestTravelFund);
 
@@ -490,12 +483,12 @@ export function computeStatistics(months, options = {}) {
       paid: initialDebt - Math.abs(mortgageWealth[i]),
     }));
 
-  const mortgageEndYear = options.mortgageEndYear ?? MORTGAGE_END_YEAR;
-  const mortgageEndMonth = options.mortgageEndMonth ?? MORTGAGE_END_MONTH;
-  const mortgageMonthlyPaymentOpt = options.mortgageMonthlyPayment ?? MORTGAGE_MONTHLY_PAYMENT;
-  const assumedUnemploymentOpt = options.assumedUnemployment ?? ASSUMED_UNEMPLOYMENT;
+  const mortgageEndYear = options.mortgageEndYear ?? null;
+  const mortgageEndMonth = options.mortgageEndMonth ?? null;
+  const mortgageMonthlyPaymentOpt = options.mortgageMonthlyPayment ?? null;
+  const assumedUnemploymentOpt = options.assumedUnemployment ?? 0;
 
-  const share = options.ownershipShare ?? (OWNERSHIP_SHARE != null && OWNERSHIP_SHARE > 0 ? OWNERSHIP_SHARE : 1);
+  const share = options.ownershipShare ?? 1;
   let mortgageMonthsRemaining = null;
   if (currentDebt > 0) {
     if (mortgageEndYear != null && mortgageEndMonth != null) {

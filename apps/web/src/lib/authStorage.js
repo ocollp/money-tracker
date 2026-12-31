@@ -4,6 +4,23 @@ export const AUTH_STORAGE_KEY = 'mt_auth';
 export const JWT_STORAGE_KEY = 'mt_app_jwt';
 export const PASSKEY_HINT_KEY = 'mt_passkey_hint';
 
+const SETTINGS_STORAGE_KEY = 'mt_settings';
+
+export function loadCachedSettings() {
+  try {
+    if (!getValidAppJwt()) return null;
+    return JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+export function saveCachedSettings(settings) {
+  try {
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+  } catch {}
+}
+
 export function getAppJwt() {
   try {
     return localStorage.getItem(JWT_STORAGE_KEY);
@@ -37,6 +54,7 @@ export function hasPasskeyHint() {
 export function clearAppJwt() {
   try {
     localStorage.removeItem(JWT_STORAGE_KEY);
+    localStorage.removeItem(SETTINGS_STORAGE_KEY);
   } catch {}
 }
 
@@ -78,5 +96,6 @@ export function saveBackendSession(user, jwt) {
 export function clearAuthStorage() {
   localStorage.removeItem(JWT_STORAGE_KEY);
   localStorage.removeItem(AUTH_STORAGE_KEY);
+  localStorage.removeItem(SETTINGS_STORAGE_KEY);
   // Keep PASSKEY_HINT_KEY — Face ID registration is independent of JWT session.
 }

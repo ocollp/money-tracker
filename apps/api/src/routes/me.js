@@ -1,5 +1,6 @@
 import { getDb } from '../db.js';
 import { defaultSettings, sanitizePatch } from '../lib/userModel.js';
+import { settingsForUser } from '../lib/privateConfig.js';
 
 export async function meRoutes(fastify) {
   fastify.get(
@@ -18,7 +19,7 @@ export async function meRoutes(fastify) {
           name: user.name,
           picture: user.picture,
         },
-        settings: user.settings || defaultSettings(),
+        settings: settingsForUser(user),
       };
     }
   );
@@ -47,7 +48,7 @@ export async function meRoutes(fastify) {
         { $set: { settings: next, updatedAt: new Date() } }
       );
 
-      return { settings: next };
+      return { settings: settingsForUser({ ...user, settings: next }) };
     }
   );
 }

@@ -5,7 +5,11 @@ import {
   clearAppJwt,
   JWT_STORAGE_KEY,
   saveBackendSession,
+  loadCachedSettings,
+  saveCachedSettings,
 } from '../lib/authStorage.js';
+
+import { setPrivateConfig } from '../lib/privateConfig.js';
 
 export { getAppJwt, clearAppJwt } from '../lib/authStorage.js';
 
@@ -16,7 +20,16 @@ async function fetchMe(jwt) {
 }
 
 export function useBackendProfile(accessToken, appJwt, onJwtExpired) {
-  const [settings, setSettings] = useState(null);
+  const [settings, setSettingsState] = useState(() => {
+    const cached = HAS_BACKEND ? loadCachedSettings() : null;
+    setPrivateConfig(cached);
+    return cached;
+  });
+  const setSettings = useCallback((next) => {
+    setPrivateConfig(next);
+    if (next) saveCachedSettings(next);
+    setSettingsState(next);
+  }, []);
   const [apiUser, setApiUser] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -54,7 +67,7 @@ export function useBackendProfile(accessToken, appJwt, onJwtExpired) {
           setApiUser(null);
           return;
         }
-        if (res.status === 503) return;
+        if (res.status === 503) throw new Error('database_not_configured');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         saveBackendSession(data.user, appJwt);
@@ -94,7 +107,7 @@ export function useBackendProfile(accessToken, appJwt, onJwtExpired) {
     });
 
     return () => { cancelled = true; };
-  }, [accessToken, appJwt, onJwtExpired]);
+  }, [accessToken, appJwt, onJwtExpired, setSettings]);
 
   const refreshProfile = useCallback(async () => {
     if (!HAS_BACKEND) return;
@@ -111,7 +124,8 @@ export function useBackendProfile(accessToken, appJwt, onJwtExpired) {
     saveBackendSession(data.user, jwt);
     setApiUser(data.user);
     setSettings(data.settings);
-  }, [onJwtExpired]);
+    setError(null);
+  }, [onJwtExpired, setSettings]);
 
   const patchSettings = useCallback(async (partial) => {
     if (!HAS_BACKEND) throw new Error('API not configured');
@@ -132,7 +146,7 @@ export function useBackendProfile(accessToken, appJwt, onJwtExpired) {
     const data = await res.json();
     setSettings(data.settings);
     return data.settings;
-  }, []);
+  }, [setSettings]);
 
   return {
     settings,
